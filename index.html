@@ -468,7 +468,7 @@ scene.add(hero);
     const dy = e.clientY - lastLook.y;
 
     lastLook = { x: e.clientX, y: e.clientY };
-    player.yaw -= dx * 0.004;
+    cameraYaw -= dx * 0.004;
     player.pitch = Math.max(-1.1,
       Math.min(1.1, player.pitch - dy * 0.0035));
   });
