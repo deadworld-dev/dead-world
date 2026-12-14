@@ -292,7 +292,9 @@ for (const x of [-0.22, 0.22]) {
   strap.rotation.z = x * 0.5;
 }
 
-// Руки
+
+// РУКИ DEAD WORLD
+
 const leftArm = new THREE.Group();
 leftArm.position.set(-0.49, 1.58, 0);
 hero.add(leftArm);
@@ -306,12 +308,54 @@ part(new THREE.CapsuleGeometry(0.085, 0.25, 5, 10),
 part(new THREE.SphereGeometry(0.105, 10, 8),
   0xb98568, 0, -0.82, 0, leftArm);
 
+
+// ПРАВАЯ РУКА
+
 const rightArm = new THREE.Group();
 rightArm.position.set(0.49, 1.58, 0);
 hero.add(rightArm);
 
+part(new THREE.CapsuleGeometry(0.105, 0.38, 5, 10),
+  0x354638, 0, -0.25, 0, rightArm);
 
-// Ноги
+part(new THREE.CapsuleGeometry(0.085, 0.28, 5, 10),
+  0x354638, 0, -0.58, -0.015, rightArm);
+
+part(new THREE.SphereGeometry(0.105, 12, 10),
+  0xb98568, 0, -0.82, -0.035, rightArm);
+
+
+// ПИСТОЛЕТ
+
+const weapon = new THREE.Group();
+weapon.position.set(0, -0.82, -0.12);
+rightArm.add(weapon);
+
+part(new THREE.BoxGeometry(0.14, 0.14, 0.43),
+  0x303532, 0, 0.055, -0.16, weapon);
+
+part(new THREE.BoxGeometry(0.10, 0.035, 0.32),
+  0x555c57, 0, 0.14, -0.16, weapon);
+
+const grip = part(
+  new THREE.BoxGeometry(0.115, 0.25, 0.14),
+  0x292d29, 0, -0.13, 0.015, weapon
+);
+grip.rotation.x = -0.16;
+
+part(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10),
+  0x171b19, 0, 0.055, -0.43, weapon
+).rotation.x = Math.PI / 2;
+
+part(new THREE.BoxGeometry(0.025, 0.09, 0.13),
+  0x777d76, 0.015, -0.065, -0.10, weapon);
+
+part(new THREE.BoxGeometry(0.035, 0.045, 0.045),
+  0x171b19, 0, 0.15, -0.32, weapon);
+
+
+// НОГИ
+
 const leftLeg = new THREE.Group();
 leftLeg.position.set(-0.2, 0.82, 0);
 hero.add(leftLeg);
@@ -323,55 +367,9 @@ part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
   0x242522, 0, -0.68, -0.08, leftLeg);
 
 
-const rightArm = new THREE.Group();
-rightArm.position.set(0.49, 1.58, 0);
-hero.add(rightArm);
-
-// Плечо
-part(new THREE.CapsuleGeometry(0.105, 0.38, 5, 10),
-  0x354638, 0, -0.25, 0, rightArm);
-
-// Предплечье
-part(new THREE.CapsuleGeometry(0.085, 0.28, 5, 10),
-  0x354638, 0, -0.58, -0.015, rightArm);
-
-// Кисть
-part(new THREE.SphereGeometry(0.105, 12, 10),
-  0xb98568, 0, -0.82, -0.035, rightArm);
-
-// ПИСТОЛЕТ
-const weapon = new THREE.Group();
-weapon.position.set(0, -0.82, -0.12);
-rightArm.add(weapon);
-
-// Затвор
-part(new THREE.BoxGeometry(0.14, 0.14, 0.43),
-  0x303532, 0, 0.055, -0.16, weapon);
-
-// Верхняя планка
-part(new THREE.BoxGeometry(0.10, 0.035, 0.32),
-  0x555c57, 0, 0.14, -0.16, weapon);
-
-// Рукоятка
-const grip = part(
-  new THREE.BoxGeometry(0.115, 0.25, 0.14),
-  0x292d29, 0, -0.13, 0.015, weapon
-);
-grip.rotation.x = -0.16;
-
-// Ствол
-part(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10),
-  0x171b19, 0, 0.055, -0.43, weapon
-).rotation.x = Math.PI / 2;
-
-// Спусковая скоба
-part(new THREE.BoxGeometry(0.025, 0.09, 0.13),
-  0x777d76, 0.015, -0.065, -0.10, weapon);
-
-// Прицел
-part(new THREE.BoxGeometry(0.035, 0.045, 0.045),
-  0x171b19, 0, 0.15, -0.32, weapon);
-
+const rightLeg = new THREE.Group();
+rightLeg.position.set(0.2, 0.82, 0);
+hero.add(rightLeg);
 
 part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
   0x303a32, 0, -0.31, 0, rightLeg);
@@ -387,7 +385,7 @@ hero.userData.rightLeg = rightLeg;
 
 scene.add(hero);
 
-scene.add(hero);
+
 
 
   document.getElementById('cameraToggle')
