@@ -164,22 +164,153 @@ try {
 
   // Персонаж
   
+// ПЕРСОНАЖ DEAD WORLD
 const hero = new THREE.Group();
 
-function heroPart(geometry, color, x, y, z, parent = hero) {
+function part(geometry, color, x, y, z, parent = hero) {
   const mesh = new THREE.Mesh(
     geometry,
     new THREE.MeshStandardMaterial({
       color,
-      roughness: 0.88
+      roughness: 0.9
     })
   );
   mesh.position.set(x, y, z);
-  mesh.castShadow = true;
   parent.add(mesh);
   return mesh;
 }
 
+// Куртка
+part(new THREE.BoxGeometry(0.78, 0.88, 0.4),
+  0x354638, 0, 1.28, 0);
+
+part(new THREE.BoxGeometry(0.82, 0.16, 0.43),
+  0x26352b, 0, 1.68, 0);
+
+// Воротник
+part(new THREE.BoxGeometry(0.38, 0.18, 0.34),
+  0x202820, 0, 1.76, -0.02);
+
+// Молния
+part(new THREE.BoxGeometry(0.025, 0.65, 0.012),
+  0x99978a, 0, 1.28, -0.207);
+
+// Карманы
+for (const x of [-0.23, 0.23]) {
+  part(new THREE.BoxGeometry(0.2, 0.2, 0.035),
+    0x26372b, x, 1.35, -0.22);
+
+  part(new THREE.BoxGeometry(0.21, 0.045, 0.04),
+    0x1d2b22, x, 1.46, -0.225);
+}
+
+// Ремень
+part(new THREE.BoxGeometry(0.8, 0.09, 0.42),
+  0x25231e, 0, 0.84, 0);
+
+part(new THREE.BoxGeometry(0.12, 0.11, 0.035),
+  0xb59a54, 0, 0.84, -0.22);
+
+// Голова
+part(new THREE.SphereGeometry(0.245, 20, 16),
+  0xb98568, 0, 2.02, 0);
+
+// Волосы
+part(new THREE.SphereGeometry(
+  0.255, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2
+), 0x29231f, 0, 2.12, 0);
+
+// Уши
+for (const x of [-0.24, 0.24]) {
+  part(new THREE.SphereGeometry(0.065, 10, 8),
+    0xb98568, x, 2.02, 0);
+}
+
+// Глаза
+for (const x of [-0.085, 0.085]) {
+  part(new THREE.SphereGeometry(0.025, 8, 8),
+    0x201c19, x, 2.055, -0.225);
+}
+
+// Нос
+part(new THREE.BoxGeometry(0.07, 0.1, 0.1),
+  0xa8755b, 0, 1.98, -0.245);
+
+// Щетина
+part(new THREE.BoxGeometry(0.22, 0.09, 0.08),
+  0x49372d, 0, 1.87, -0.205);
+
+// Рюкзак
+part(new THREE.BoxGeometry(0.5, 0.62, 0.24),
+  0x333e2b, 0, 1.3, 0.31);
+
+part(new THREE.BoxGeometry(0.36, 0.2, 0.05),
+  0x4c5436, 0, 1.42, 0.46);
+
+// Плечевые ремни
+for (const x of [-0.22, 0.22]) {
+  const strap = part(
+    new THREE.BoxGeometry(0.07, 0.72, 0.035),
+    0x77704a, x, 1.35, -0.215
+  );
+  strap.rotation.z = x * 0.5;
+}
+
+// Руки
+const leftArm = new THREE.Group();
+leftArm.position.set(-0.49, 1.58, 0);
+hero.add(leftArm);
+
+part(new THREE.CapsuleGeometry(0.105, 0.42, 5, 10),
+  0x354638, 0, -0.29, 0, leftArm);
+
+part(new THREE.CapsuleGeometry(0.085, 0.25, 5, 10),
+  0x354638, 0, -0.62, 0, leftArm);
+
+part(new THREE.SphereGeometry(0.105, 10, 8),
+  0xb98568, 0, -0.82, 0, leftArm);
+
+const rightArm = new THREE.Group();
+rightArm.position.set(0.49, 1.58, 0);
+hero.add(rightArm);
+
+part(new THREE.CapsuleGeometry(0.105, 0.42, 5, 10),
+  0x354638, 0, -0.29, 0, rightArm);
+
+part(new THREE.CapsuleGeometry(0.085, 0.25, 5, 10),
+  0x354638, 0, -0.62, 0, rightArm);
+
+part(new THREE.SphereGeometry(0.105, 10, 8),
+  0xb98568, 0, -0.82, 0, rightArm);
+
+// Ноги
+const leftLeg = new THREE.Group();
+leftLeg.position.set(-0.2, 0.82, 0);
+hero.add(leftLeg);
+
+part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
+  0x303a32, 0, -0.31, 0, leftLeg);
+
+part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
+  0x242522, 0, -0.68, -0.08, leftLeg);
+
+const rightLeg = new THREE.Group();
+rightLeg.position.set(0.2, 0.82, 0);
+hero.add(rightLeg);
+
+part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
+  0x303a32, 0, -0.31, 0, rightLeg);
+
+part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
+  0x242522, 0, -0.68, -0.08, rightLeg);
+
+// Сохраняем для анимации
+hero.userData.leftArm = leftArm;
+hero.userData.rightArm = rightArm;
+hero.userData.leftLeg = leftLeg;
+hero.userData.rightLeg = rightLeg;
+
+scene.add(hero);
 // Куртка и туловище
 heroPart(new THREE.BoxGeometry(0.78, 0.85, 0.38),
   0x39463d, 0, 1.25, 0);
