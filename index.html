@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -5,8 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DEAD WORLD · Prototype 0.1</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
 .panel{background:rgba(5,10,9,.62);border:1px solid rgba(220,240,225,.2);border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px);font-size:13px}
 #top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}
@@ -14,13 +17,15 @@
 #healthbar{height:100%;width:100%;background:#c64e45}
 #hint{position:absolute;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#cbd4ce;font-size:12px;text-shadow:0 1px 3px #000}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:#dce7dc;text-shadow:0 1px 4px #000}
-#leftzone{position:absolute;left:0;bottom:0;width:48%;height:48%;pointer-events:auto}
-#lookzone{position:absolute;right:0;top:18%;width:58%;height:68%;pointer-events:auto}
+#leftzone{position:absolute;left:0;bottom:0;width:48%;height:52%;pointer-events:auto;touch-action:none}
+#lookzone{position:absolute;left:48%;right:0;top:12%;height:76%;pointer-events:auto;touch-action:none}
 #joybase{position:absolute;left:28px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:116px;height:116px;border-radius:50%;background:rgba(210,225,215,.12);border:1px solid rgba(255,255,255,.25);pointer-events:none}
 #joy{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:rgba(225,235,228,.48);border:1px solid rgba(255,255,255,.55)}
 #actions{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
-.action{width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,28,25,.72);color:white;font-weight:700;font-size:12px;display:grid;place-items:center;user-select:none}
+.action{width:66px;height:66px;touch-action:none;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,28,25,.72);color:white;font-weight:700;font-size:12px;display:grid;place-items:center;user-select:none}
 #fire{width:78px;height:78px;background:rgba(132,48,39,.78)}
+.action:active{transform:scale(.94);background:rgba(75,90,78,.9)}
+#fire:active{background:rgba(180,55,43,.95)}
 #toast{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
 #bottomnote{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:10px;color:#b5c0b8;opacity:.8}
 </style>
@@ -32,657 +37,437 @@
   <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.1 · ДЕНЬ 01</div></div>
   <div class="panel"><div>ЗДОРОВЬЕ <b id="hptext">100</b></div><div id="health"><div id="healthbar"></div></div><div style="margin-top:5px">УБИЙСТВА: <b id="kills">0</b></div></div>
  </div>
- <div id="hint">Свайп справа · движение слева</div><div id="cross">+</div><div id="toast"></div>
- <div id="leftzone"><div id="joybase"><div id="joy"></div></div></div><div id="lookzone"></div>
+ <div id="hint">ДВИЖЕНИЕ СЛЕВА · ОБЗОР СПРАВА</div>
+ <div id="cross">+</div>
+ <div id="toast"></div>
+ <div id="leftzone"><div id="joybase"><div id="joy"></div></div></div>
+ <div id="lookzone"></div>
  <div id="actions">
-
   <div class="action" id="sprint">БЕГ</div>
-  
   <div class="action" id="fire">ОГОНЬ</div>
-</div>
-
-<div id="bottomnote">ДЕМО: временная графика...</div>
-</div>
-
+ </div>
+ <div id="bottomnote">DEAD WORLD · ТЕСТОВАЯ СБОРКА</div>
 </div>
 
 <script type="module">
-
 try {
- const THREE = await import(
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
-);
-  const root = document.getElementById('game');
+ const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+ const root = document.getElementById('game');
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x89918a);
-  scene.fog = new THREE.Fog(0x89918a, 18, 65);
+ const scene = new THREE.Scene();
+ scene.background = new THREE.Color(0x89918a);
+ scene.fog = new THREE.Fog(0x89918a, 18, 65);
 
-  const camera = new THREE.PerspectiveCamera(
-    76, innerWidth / innerHeight, 0.1, 100
-  );
-  camera.position.set(0, 1.7, 5);
+ const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 100);
+ camera.position.set(0, 1.7, 5);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: false,
-    powerPreference: 'high-performance'
-  });
+ const renderer = new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.35));
+ renderer.setSize(innerWidth, innerHeight);
+ renderer.shadowMap.enabled = false;
+ root.appendChild(renderer.domElement);
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = false;
-  root.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xc9d7d0, 0x353b34, 2));
+ const sun = new THREE.DirectionalLight(0xffe2b8, 2.1);
+ sun.position.set(-8, 14, 7);
+ scene.add(sun);
 
-  scene.add(new THREE.HemisphereLight(0xc9d7d0, 0x353b34, 2));
+ const mat = (c, r = 0.9) => new THREE.MeshStandardMaterial({color:c,roughness:r});
 
-  const sun = new THREE.DirectionalLight(0xffe2b8, 2.1);
-  sun.position.set(-8, 14, 7);
-  scene.add(sun);
+ const ground = new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(0x4b5148));
+ ground.rotation.x = -Math.PI / 2;
+ scene.add(ground);
 
-  const mat = (c, r = 0.9) =>
-    new THREE.MeshStandardMaterial({ color: c, roughness: r });
+ const grid = new THREE.GridHelper(100,50,0x596257,0x596257);
+ grid.position.y = 0.012;
+ scene.add(grid);
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(150, 150),
-    mat(0x4b5148)
-  );
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
+ function box(x,y,z,w,h,d,color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+  m.position.set(x,y,z);
+  scene.add(m);
+  return m;
+ }
 
-  const grid = new THREE.GridHelper(100, 50, 0x596257, 0x596257);
-  grid.position.y = 0.012;
-  scene.add(grid);
-
-  function box(x, y, z, w, h, d, color) {
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      mat(color)
-    );
-    m.position.set(x, y, z);
-    scene.add(m);
-    return m;
+ // Дома
+ for(let i=0;i<34;i++){
+  const side=i%2?1:-1;
+  const z=-i*4+10;
+  const x=side*(7+Math.random()*5);
+  const h=3+Math.random()*5;
+  box(x,h/2,z,4+Math.random()*3,h,3+Math.random()*3,[0x555b56,0x66685f,0x494f4c,0x77766b][i%4]);
+  box(x,h+0.12,z,4.2+Math.random()*2,0.22,3.2,0x343a35);
+  for(let wy=1.2;wy<h-0.4;wy+=1.5){
+   for(let wx=-1;wx<=1;wx+=2){
+    box(x+wx*0.8,wy,z+1.53,0.48,0.65,0.06,0x273b3d);
+   }
   }
+ }
 
-  // Дома
-  for (let i = 0; i < 34; i++) {
-    const side = i % 2 ? 1 : -1;
-    const z = -i * 4 + 10;
-    const x = side * (7 + Math.random() * 5);
-    const h = 3 + Math.random() * 5;
+ // Деревья
+ for(let i=0;i<20;i++){
+  const x=(Math.random()-0.5)*35;
+  const z=-Math.random()*65;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.22,2.4,5),mat(0x40382e));
+  trunk.position.set(x,1.2,z);
+  scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),mat(0x354638));
+  crown.position.set(x,2.9,z);
+  scene.add(crown);
+ }
 
-    box(x, h / 2, z, 4 + Math.random() * 3, h,
-      3 + Math.random() * 3,
-      [0x555b56, 0x66685f, 0x494f4c, 0x77766b][i % 4]);
+ // Разбитые машины
+ for(let i=0;i<5;i++){
+  const car=box((i-2)*5,0.65,-14-i*9,2.2,1.1,4,0x454b4a);
+  car.rotation.y=(Math.random()-0.5)*0.4;
+  box(car.position.x,1.25,car.position.z,1.8,0.25,2.8,0x252c2b);
+ }
 
-    box(x, h + 0.12, z, 4.2 + Math.random() * 2,
-      0.22, 3.2, 0x343a35);
+ const player={pos:new THREE.Vector3(0,0,5),yaw:0,pitch:0,hp:100,speed:4};
+ let cameraYaw=0;
 
-    for (let wy = 1.2; wy < h - 0.4; wy += 1.5) {
-      for (let wx = -1; wx <= 1; wx += 2) {
-        box(x + wx * 0.8, wy, z + 1.53,
-          0.48, 0.65, 0.06, 0x273b3d);
-      }
-    }
-  }
+ // Персонаж
+ const hero=new THREE.Group();
 
-  // Деревья
-  for (let i = 0; i < 20; i++) {
-    const x = (Math.random() - 0.5) * 35;
-    const z = -Math.random() * 65;
-
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.22, 2.4, 5),
-      mat(0x40382e)
-    );
-    trunk.position.set(x, 1.2, z);
-    scene.add(trunk);
-
-    const crown = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.25, 1),
-      mat(0x354638)
-    );
-    crown.position.set(x, 2.9, z);
-    scene.add(crown);
-  }
-
-  // Разбитые машины
-  for (let i = 0; i < 5; i++) {
-    const car = box((i - 2) * 5, 0.65, -14 - i * 9,
-      2.2, 1.1, 4, 0x454b4a);
-    car.rotation.y = (Math.random() - 0.5) * 0.4;
-
-    box(car.position.x, 1.25, car.position.z,
-      1.8, 0.25, 2.8, 0x252c2b);
-  }
-
-  const player = {
-    pos: new THREE.Vector3(0, 0, 5),
-    yaw: 0,
-    pitch: 0,
-    hp: 100,
-    speed: 4
-  };
-
-  let cameraYaw = 0;
- 
- 
-
-  // Персонаж
-  
-// ПЕРСОНАЖ DEAD WORLD
-const hero = new THREE.Group();
-// Экипировка выжившего
-part(new THREE.BoxGeometry(0.66, 0.62, 0.045),
-  0x303b32, 0, 1.28, -0.215);
-
- // Передние карманы жилета
-for (const x of [-0.19, 0.19]) {
-  part(new THREE.BoxGeometry(0.19, 0.19, 0.055),
-    0x4b5541, x, 1.15, -0.255);
-
-  part(new THREE.BoxGeometry(0.19, 0.045, 0.06),
-    0x252e29, x, 1.25, -0.26);
-}
-
-// Плечевые ремни
-for (const x of [-0.23, 0.23]) {
-  part(new THREE.BoxGeometry(0.075, 0.48, 0.055),
-    0x596047, x, 1.55, -0.245);
-}
-
-// Пояс
-part(new THREE.BoxGeometry(0.72, 0.11, 0.46),
-  0x292c25, 0, 0.83, 0);
-
-// Пряжка
-part(new THREE.BoxGeometry(0.13, 0.09, 0.035),
-  0xb49a62, 0, 0.83, -0.245);
-
-// Рация на плече
-part(new THREE.BoxGeometry(0.13, 0.22, 0.09),
-  0x202923, 0.36, 1.55, -0.12);
-
-// Антенна рации
-part(new THREE.BoxGeometry(0.025, 0.16, 0.025),
-  0x171b18, 0.36, 1.73, -0.12);
-function part(geometry, color, x, y, z, parent = hero) {
-  const mesh = new THREE.Mesh(
-    geometry,
-    new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.9
-    })
-  );
-  mesh.position.set(x, y, z);
+ function part(geometry,color,x,y,z,parent=hero){
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:0.9}));
+  mesh.position.set(x,y,z);
   parent.add(mesh);
   return mesh;
+ }
+
+ // Экипировка выжившего
+ part(new THREE.BoxGeometry(0.66,0.62,0.045),0x303b32,0,1.28,-0.215);
+ for(const x of [-0.19,0.19]){
+  part(new THREE.BoxGeometry(0.19,0.19,0.055),0x4b5541,x,1.15,-0.255);
+  part(new THREE.BoxGeometry(0.19,0.045,0.06),0x252e29,x,1.25,-0.26);
+ }
+ for(const x of [-0.23,0.23]){
+  part(new THREE.BoxGeometry(0.075,0.48,0.055),0x596047,x,1.55,-0.245);
+ }
+ part(new THREE.BoxGeometry(0.72,0.11,0.46),0x292c25,0,0.83,0);
+ part(new THREE.BoxGeometry(0.13,0.09,0.035),0xb49a62,0,0.83,-0.245);
+ part(new THREE.BoxGeometry(0.13,0.22,0.09),0x202923,0.36,1.55,-0.12);
+ part(new THREE.BoxGeometry(0.025,0.16,0.025),0x171b18,0.36,1.73,-0.12);
+
+ // Куртка
+ part(new THREE.BoxGeometry(0.78,0.88,0.4),0x354638,0,1.28,0);
+ part(new THREE.BoxGeometry(0.82,0.16,0.43),0x26352b,0,1.68,0);
+ part(new THREE.BoxGeometry(0.38,0.18,0.34),0x202820,0,1.76,-0.02);
+ part(new THREE.BoxGeometry(0.025,0.65,0.012),0x99978a,0,1.28,-0.207);
+
+ for(const x of [-0.23,0.23]){
+  part(new THREE.BoxGeometry(0.2,0.2,0.035),0x26372b,x,1.35,-0.22);
+  part(new THREE.BoxGeometry(0.21,0.045,0.04),0x1d2b22,x,1.46,-0.225);
+ }
+ part(new THREE.BoxGeometry(0.8,0.09,0.42),0x25231e,0,0.84,0);
+ part(new THREE.BoxGeometry(0.12,0.11,0.035),0xb59a54,0,0.84,-0.22);
+
+ // Голова
+ part(new THREE.SphereGeometry(0.245,20,16),0xb98568,0,2.02,0);
+ part(new THREE.SphereGeometry(0.255,16,10,0,Math.PI*2,0,Math.PI/2),0x29231f,0,2.12,0);
+ for(const x of [-0.24,0.24]) part(new THREE.SphereGeometry(0.065,10,8),0xb98568,x,2.02,0);
+ for(const x of [-0.085,0.085]) part(new THREE.SphereGeometry(0.025,8,8),0x201c19,x,2.055,-0.225);
+ part(new THREE.BoxGeometry(0.07,0.1,0.1),0xa8755b,0,1.98,-0.245);
+ part(new THREE.BoxGeometry(0.22,0.09,0.08),0x49372d,0,1.87,-0.205);
+
+ // Рюкзак
+ part(new THREE.BoxGeometry(0.5,0.62,0.24),0x333e2b,0,1.3,0.31);
+ part(new THREE.BoxGeometry(0.36,0.2,0.05),0x4c5436,0,1.42,0.46);
+ for(const x of [-0.22,0.22]){
+  const strap=part(new THREE.BoxGeometry(0.07,0.72,0.035),0x77704a,x,1.35,-0.215);
+  strap.rotation.z=x*0.5;
+ }
+
+ // Руки от первого лица
+ const leftArm=new THREE.Group();
+ leftArm.position.set(-0.49,1.58,0);
+ hero.add(leftArm);
+ part(new THREE.CapsuleGeometry(0.105,0.42,5,10),0x354638,0,-0.29,0,leftArm);
+ part(new THREE.CapsuleGeometry(0.085,0.25,5,10),0x354638,0,-0.62,0,leftArm);
+ part(new THREE.SphereGeometry(0.105,10,8),0xb98568,0,-0.82,0,leftArm);
+
+ const rightArm=new THREE.Group();
+ rightArm.position.set(0.49,1.58,0);
+ hero.add(rightArm);
+ part(new THREE.CapsuleGeometry(0.105,0.38,5,10),0x354638,0,-0.25,0,rightArm);
+ part(new THREE.CapsuleGeometry(0.085,0.28,5,10),0x354638,0,-0.58,-0.015,rightArm);
+ part(new THREE.SphereGeometry(0.105,12,10),0xb98568,0,-0.82,-0.035,rightArm);
+
+ // Пистолет
+ const weapon=new THREE.Group();
+ weapon.position.set(0,-0.34,-0.18);
+ rightArm.add(weapon);
+ part(new THREE.BoxGeometry(0.14,0.14,0.43),0x303532,0,0.055,-0.16,weapon);
+ part(new THREE.BoxGeometry(0.10,0.035,0.32),0x555c57,0,0.14,-0.16,weapon);
+ const grip=part(new THREE.BoxGeometry(0.115,0.25,0.14),0x292d29,0,-0.13,0.015,weapon);
+ grip.rotation.x=-0.16;
+ part(new THREE.CylinderGeometry(0.035,0.035,0.16,10),0x171b19,0,0.055,-0.43,weapon).rotation.x=Math.PI/2;
+ part(new THREE.BoxGeometry(0.025,0.09,0.13),0x777d76,0.015,-0.065,-0.10,weapon);
+ part(new THREE.BoxGeometry(0.035,0.045,0.045),0x171b19,0,0.15,-0.32,weapon);
+
+ // Ноги персонажа
+ const leftLeg=new THREE.Group();
+ leftLeg.position.set(-0.2,0.82,0);
+ hero.add(leftLeg);
+ part(new THREE.CapsuleGeometry(0.14,0.48,5,10),0x303a32,0,-0.31,0,leftLeg);
+ part(new THREE.BoxGeometry(0.3,0.18,0.44),0x242522,0,-0.68,-0.08,leftLeg);
+
+ const rightLeg=new THREE.Group();
+ rightLeg.position.set(0.2,0.82,0);
+ hero.add(rightLeg);
+ part(new THREE.CapsuleGeometry(0.14,0.48,5,10),0x303a32,0,-0.31,0,rightLeg);
+ part(new THREE.BoxGeometry(0.3,0.18,0.44),0x242522,0,-0.68,-0.08,rightLeg);
+
+ hero.userData.leftLeg=leftLeg;
+ hero.userData.rightLeg=rightLeg;
+ scene.add(hero);
+
+ // Перенос рук и пистолета в камеру для вида от первого лица
+ hero.remove(leftArm);
+ hero.remove(rightArm);
+ camera.add(leftArm);
+ camera.add(rightArm);
+ leftArm.position.set(-0.43,-0.43,-0.62);
+ rightArm.position.set(0.43,-0.43,-0.62);
+ leftArm.rotation.x=-0.12;
+ rightArm.rotation.x=-0.08;
+ rightArm.rotation.z=-0.08;
+
+ const zombies=[];
+
+ function spawnZombie(x,z){
+  const g=new THREE.Group();
+  const skin=mat(0x777d65);
+  const cloth=mat(0x45483f);
+  const dark=mat(0x302d29);
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.85,0.34),cloth);
+  torso.position.y=1.15;
+  g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,7),skin);
+  head.position.y=1.78;
+  g.add(head);
+  const armGeo=new THREE.BoxGeometry(0.18,0.72,0.2);
+  for(const s of [-1,1]){
+   const arm=new THREE.Mesh(armGeo,skin);
+   arm.position.set(s*0.42,1.22,-0.03);
+   arm.rotation.z=s*0.22;
+   g.add(arm);
+   const leg=new THREE.Mesh(new THREE.BoxGeometry(0.23,0.72,0.25),dark);
+   leg.position.set(s*0.17,0.38,0);
+   g.add(leg);
+  }
+  g.position.set(x,0,z);
+  scene.add(g);
+  zombies.push({g,hp:100,attack:0});
+ }
+
+ for(let i=0;i<9;i++){
+  spawnZombie((Math.random()-0.5)*16,-8-Math.random()*36);
+ }
+
+ let move={x:0,y:0};
+ let lookTouch=null;
+ let lastLook={x:0,y:0};
+ let sprinting=false;
+ let kills=0;
+ let lastShot=0;
+ let weaponRecoil=0;
+
+ const left=document.getElementById('leftzone');
+ const joy=document.getElementById('joy');
+ const base=document.getElementById('joybase');
+ let joyId=null;
+
+ left.addEventListener('pointerdown',e=>{
+  joyId=e.pointerId;
+  left.setPointerCapture(joyId);
+  joyMove(e);
+ });
+ left.addEventListener('pointermove',e=>{
+  if(e.pointerId===joyId) joyMove(e);
+ });
+ left.addEventListener('pointerup',joyEnd);
+ left.addEventListener('pointercancel',joyEnd);
+ left.addEventListener('lostpointercapture',joyEnd);
+
+ function joyMove(e){
+  const r=base.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/48;
+  let dy=(e.clientY-cy)/48;
+  const l=Math.hypot(dx,dy);
+  if(l>1){dx/=l;dy/=l;}
+  move={x:dx,y:-dy};
+  joy.style.transform=`translate(${dx*34}px,${dy*34}px)`;
+ }
+ function joyEnd(){
+  joyId=null;
+  move={x:0,y:0};
+  joy.style.transform='';
+ }
+
+ // Обзор справа
+ const look=document.getElementById('lookzone');
+ look.addEventListener('pointerdown',e=>{
+  lookTouch=e.pointerId;
+  lastLook={x:e.clientX,y:e.clientY};
+  look.setPointerCapture(lookTouch);
+ });
+ look.addEventListener('pointermove',e=>{
+  if(e.pointerId!==lookTouch)return;
+  const dx=e.clientX-lastLook.x;
+  const dy=e.clientY-lastLook.y;
+  lastLook={x:e.clientX,y:e.clientY};
+  cameraYaw-=dx*0.004;
+  player.pitch=Math.max(-1.1,Math.min(1.1,player.pitch-dy*0.0035));
+ });
+ function endLook(e){
+  if(e.pointerId===lookTouch)lookTouch=null;
+ }
+ look.addEventListener('pointerup',endLook);
+ look.addEventListener('pointercancel',endLook);
+ look.addEventListener('lostpointercapture',()=>lookTouch=null);
+
+ // Бег
+ const sprint=document.getElementById('sprint');
+ sprint.addEventListener('pointerdown',()=>sprinting=true);
+ sprint.addEventListener('pointerup',()=>sprinting=false);
+ sprint.addEventListener('pointercancel',()=>sprinting=false);
+ sprint.addEventListener('lostpointercapture',()=>sprinting=false);
+ sprint.addEventListener('pointerleave',()=>sprinting=false);
+
+ function say(t){
+  const el=document.getElementById('toast');
+  el.textContent=t;
+  el.style.opacity=1;
+  clearTimeout(say.timer);
+  say.timer=setTimeout(()=>el.style.opacity=0,850);
+ }
+
+ // Стрельба
+ function shoot(){
+  const now=performance.now();
+  if(now-lastShot<330)return;
+  lastShot=now;
+  weaponRecoil=0.16;
+  const dir=new THREE.Vector3();
+  camera.getWorldDirection(dir).normalize();
+  let best=null;
+  let bestD=32;
+  for(const z of zombies){
+   if(z.hp<=0)continue;
+   const center=z.g.position.clone().add(new THREE.Vector3(0,1.1,0));
+   const to=center.clone().sub(camera.position);
+   const d=to.length();
+   if(d>bestD)continue;
+   to.normalize();
+   if(to.dot(dir)>0.975){best=z;bestD=d;}
+  }
+  if(best){
+   best.hp-=50;
+   say(best.hp<=0?'ЗОМБИ УБИТ':'ПОПАДАНИЕ');
+   if(best.hp<=0){
+    scene.remove(best.g);
+    kills++;
+    document.getElementById('kills').textContent=kills;
+   }
+  }else{
+   say('ПРОМАХ');
+  }
+ }
+
+ document.getElementById('fire').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  shoot();
+ });
+
+ function damage(n){
+  player.hp=Math.max(0,player.hp-n);
+  document.getElementById('hptext').textContent=Math.ceil(player.hp);
+  document.getElementById('healthbar').style.width=player.hp+'%';
+  if(player.hp<=0)say('ВЫ ПОГИБЛИ · ОБНОВИТЕ СТРАНИЦУ');
+ }
+
+ const clock=new THREE.Clock();
+
+ function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.04);
+
+  weaponRecoil*=Math.exp(-12*dt);
+  weapon.rotation.x=weaponRecoil;
+
+  const walking=Math.hypot(move.x,move.y)>0.08&&player.hp>0;
+  const bob=walking?Math.sin(clock.elapsedTime*(sprinting?13:9)):0;
+  rightArm.position.y=-0.43+(walking?Math.abs(bob)*0.018:0);
+  leftArm.position.y=-0.43+(walking?Math.abs(bob)*0.018:0);
+  rightArm.rotation.x=-0.08+(walking?bob*0.025:0);
+  leftArm.rotation.x=-0.12-(walking?bob*0.025:0);
+
+  if(player.hp>0){
+   const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+   const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+   const v=forward.clone().multiplyScalar(move.y).add(right.clone().multiplyScalar(move.x));
+   if(v.length()>1)v.normalize();
+
+   player.pos.addScaledVector(v,(sprinting?6:3.8)*dt);
+   player.pos.x=THREE.MathUtils.clamp(player.pos.x,-24,24);
+   player.pos.z=THREE.MathUtils.clamp(player.pos.z,-68,12);
+
+   hero.position.copy(player.pos);
+   hero.rotation.y=player.yaw;
+   hero.visible=false;
+
+   const moving=v.length()>0.08;
+   const swing=moving?Math.sin(clock.elapsedTime*(sprinting?12:8))*(sprinting?0.75:0.45):0;
+   hero.userData.leftLeg.rotation.x=swing;
+   hero.userData.rightLeg.rotation.x=-swing;
+
+   camera.position.set(player.pos.x,1.68,player.pos.z);
+   camera.rotation.order='YXZ';
+   camera.rotation.y=cameraYaw;
+   camera.rotation.x=player.pitch;
+  }
+
+  for(const z of zombies){
+   if(player.hp<=0||z.hp<=0)continue;
+   const dx=player.pos.x-z.g.position.x;
+   const dz=player.pos.z-z.g.position.z;
+   const d=Math.hypot(dx,dz);
+   if(d<20&&d>1.15){
+    z.g.position.x+=dx/d*1.05*dt;
+    z.g.position.z+=dz/d*1.05*dt;
+    z.g.rotation.y=Math.atan2(dx,dz);
+   }else if(d<=1.15&&performance.now()>z.attack){
+    z.attack=performance.now()+1250;
+    damage(8);
+    say('ВАС АТАКУЮТ!');
+   }
+  }
+
+  renderer.render(scene,camera);
+ }
+
+ animate();
+
+ window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ });
+ window.addEventListener('orientationchange',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),150));
+
+} catch(error){
+ console.error('DEAD WORLD ERROR:',error);
+ const note=document.getElementById('bottomnote');
+ note.style.color='#ff5555';
+ note.style.fontSize='14px';
+ note.style.background='#111';
+ note.style.padding='12px';
+ note.textContent='ОШИБКА: '+error.message;
 }
-
-// Куртка
-part(new THREE.BoxGeometry(0.78, 0.88, 0.4),
-  0x354638, 0, 1.28, 0);
-
-part(new THREE.BoxGeometry(0.82, 0.16, 0.43),
-  0x26352b, 0, 1.68, 0);
-
-// Воротник
-part(new THREE.BoxGeometry(0.38, 0.18, 0.34),
-  0x202820, 0, 1.76, -0.02);
-
-// Молния
-part(new THREE.BoxGeometry(0.025, 0.65, 0.012),
-  0x99978a, 0, 1.28, -0.207);
-
-// Карманы
-for (const x of [-0.23, 0.23]) {
-  part(new THREE.BoxGeometry(0.2, 0.2, 0.035),
-    0x26372b, x, 1.35, -0.22);
-
-  part(new THREE.BoxGeometry(0.21, 0.045, 0.04),
-    0x1d2b22, x, 1.46, -0.225);
-}
-
-// Ремень
-part(new THREE.BoxGeometry(0.8, 0.09, 0.42),
-  0x25231e, 0, 0.84, 0);
-
-part(new THREE.BoxGeometry(0.12, 0.11, 0.035),
-  0xb59a54, 0, 0.84, -0.22);
-
-// Голова
-part(new THREE.SphereGeometry(0.245, 20, 16),
-  0xb98568, 0, 2.02, 0);
-
-// Волосы
-part(new THREE.SphereGeometry(
-  0.255, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2
-), 0x29231f, 0, 2.12, 0);
-
-// Уши
-for (const x of [-0.24, 0.24]) {
-  part(new THREE.SphereGeometry(0.065, 10, 8),
-    0xb98568, x, 2.02, 0);
-}
-
-// Глаза
-for (const x of [-0.085, 0.085]) {
-  part(new THREE.SphereGeometry(0.025, 8, 8),
-    0x201c19, x, 2.055, -0.225);
-}
-
-// Нос
-part(new THREE.BoxGeometry(0.07, 0.1, 0.1),
-  0xa8755b, 0, 1.98, -0.245);
-
-// Щетина
-part(new THREE.BoxGeometry(0.22, 0.09, 0.08),
-  0x49372d, 0, 1.87, -0.205);
-
-// Рюкзак
-part(new THREE.BoxGeometry(0.5, 0.62, 0.24),
-  0x333e2b, 0, 1.3, 0.31);
-
-part(new THREE.BoxGeometry(0.36, 0.2, 0.05),
-  0x4c5436, 0, 1.42, 0.46);
-
-// Плечевые ремни
-for (const x of [-0.22, 0.22]) {
-  const strap = part(
-    new THREE.BoxGeometry(0.07, 0.72, 0.035),
-    0x77704a, x, 1.35, -0.215
-  );
-  strap.rotation.z = x * 0.5;
-}
-
-
-// РУКИ DEAD WORLD
-
-const leftArm = new THREE.Group();
-leftArm.position.set(-0.49, 1.58, 0);
-hero.add(leftArm);
-
-part(new THREE.CapsuleGeometry(0.105, 0.42, 5, 10),
-  0x354638, 0, -0.29, 0, leftArm);
-
-part(new THREE.CapsuleGeometry(0.085, 0.25, 5, 10),
-  0x354638, 0, -0.62, 0, leftArm);
-
-part(new THREE.SphereGeometry(0.105, 10, 8),
-  0xb98568, 0, -0.82, 0, leftArm);
-
-
-// ПРАВАЯ РУКА
-
-const rightArm = new THREE.Group();
-rightArm.position.set(0.49, 1.58, 0);
-hero.add(rightArm);
-
-part(new THREE.CapsuleGeometry(0.105, 0.38, 5, 10),
-  0x354638, 0, -0.25, 0, rightArm);
-
-part(new THREE.CapsuleGeometry(0.085, 0.28, 5, 10),
-  0x354638, 0, -0.58, -0.015, rightArm);
-
-part(new THREE.SphereGeometry(0.105, 12, 10),
-  0xb98568, 0, -0.82, -0.035, rightArm);
-
-
-// ПИСТОЛЕТ
-
-const weapon = new THREE.Group();
-weapon.position.set(0, -0.82, -0.12);
-rightArm.add(weapon);
-
-part(new THREE.BoxGeometry(0.14, 0.14, 0.43),
-  0x303532, 0, 0.055, -0.16, weapon);
-
-part(new THREE.BoxGeometry(0.10, 0.035, 0.32),
-  0x555c57, 0, 0.14, -0.16, weapon);
-
-const grip = part(
-  new THREE.BoxGeometry(0.115, 0.25, 0.14),
-  0x292d29, 0, -0.13, 0.015, weapon
-);
-grip.rotation.x = -0.16;
-
-part(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10),
-  0x171b19, 0, 0.055, -0.43, weapon
-).rotation.x = Math.PI / 2;
-
-part(new THREE.BoxGeometry(0.025, 0.09, 0.13),
-  0x777d76, 0.015, -0.065, -0.10, weapon);
-
-part(new THREE.BoxGeometry(0.035, 0.045, 0.045),
-  0x171b19, 0, 0.15, -0.32, weapon);
-
-
-// НОГИ
-
-const leftLeg = new THREE.Group();
-leftLeg.position.set(-0.2, 0.82, 0);
-hero.add(leftLeg);
-
-part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
-  0x303a32, 0, -0.31, 0, leftLeg);
-
-part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
-  0x242522, 0, -0.68, -0.08, leftLeg);
-
-
-const rightLeg = new THREE.Group();
-rightLeg.position.set(0.2, 0.82, 0);
-hero.add(rightLeg);
-
-part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
-  0x303a32, 0, -0.31, 0, rightLeg);
-
-part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
-  0x242522, 0, -0.68, -0.08, rightLeg);
-
-// Сохраняем для анимации
-hero.userData.leftArm = leftArm;
-hero.userData.rightArm = rightArm;
-hero.userData.leftLeg = leftLeg;
-hero.userData.rightLeg = rightLeg;
-
-scene.add(hero);
-
-
-
-
-  
-
-  const zombies = [];
-
-  function spawnZombie(x, z) {
-    const g = new THREE.Group();
-    const skin = mat(0x777d65);
-    const cloth = mat(0x45483f);
-    const dark = mat(0x302d29);
-
-    const torso = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.85, 0.34), cloth
-    );
-    torso.position.y = 1.15;
-    g.add(torso);
-
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 8, 7), skin
-    );
-    head.position.y = 1.78;
-    g.add(head);
-
-    const armGeo = new THREE.BoxGeometry(0.18, 0.72, 0.2);
-
-    for (const s of [-1, 1]) {
-      const arm = new THREE.Mesh(armGeo, skin);
-      arm.position.set(s * 0.42, 1.22, -0.03);
-      arm.rotation.z = s * 0.22;
-      g.add(arm);
-
-      const leg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.23, 0.72, 0.25), dark
-      );
-      leg.position.set(s * 0.17, 0.38, 0);
-      g.add(leg);
-    }
-
-    g.position.set(x, 0, z);
-    scene.add(g);
-    zombies.push({ g, hp: 100, attack: 0 });
-  }
-
-  for (let i = 0; i < 9; i++) {
-    spawnZombie(
-      (Math.random() - 0.5) * 16,
-      -8 - Math.random() * 36
-    );
-  }
-
-  let move = { x: 0, y: 0 };
-  let lookTouch = null;
-  let lastLook = { x: 0, y: 0 };
-  let sprinting = false;
-  let kills = 0;
-  let lastShot = 0;
-  let weaponRecoil = 0;
-
-  const left = document.getElementById('leftzone');
-  const joy = document.getElementById('joy');
-  const base = document.getElementById('joybase');
-  let joyId = null;
-
-  left.addEventListener('pointerdown', e => {
-    joyId = e.pointerId;
-    left.setPointerCapture(joyId);
-    joyMove(e);
-  });
-
-  left.addEventListener('pointermove', e => {
-    if (e.pointerId === joyId) joyMove(e);
-  });
-
-  left.addEventListener('pointerup', joyEnd);
-  left.addEventListener('pointercancel', joyEnd);
-
-  function joyMove(e) {
-    const r = base.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-
-    let dx = (e.clientX - cx) / 48;
-    let dy = (e.clientY - cy) / 48;
-    const l = Math.hypot(dx, dy);
-
-    if (l > 1) {
-      dx /= l;
-      dy /= l;
-    }
-
-    move = { x: dx, y: -dy };
-    joy.style.transform = `translate(${dx * 34}px,${dy * 34}px)`;
-  }
-
-  function joyEnd() {
-    joyId = null;
-    move = { x: 0, y: 0 };
-    joy.style.transform = '';
-  }
-
-  const look = document.getElementById('lookzone');
-
-  look.addEventListener('pointerdown', e => {
-    lookTouch = e.pointerId;
-    lastLook = { x: e.clientX, y: e.clientY };
-    look.setPointerCapture(lookTouch);
-  });
-
-  look.addEventListener('pointermove', e => {
-  if (e.pointerId !== lookTouch) return;
-
-  const dx = e.clientX - lastLook.x;
-  const dy = e.clientY - lastLook.y;
-
-  lastLook = { x: e.clientX, y: e.clientY };
-
-  cameraYaw -= dx * 0.004;
-
-  player.pitch = Math.max(-1.1,
-    Math.min(1.1, player.pitch - dy * 0.0035));
-
-  
-});
-    
-  look.addEventListener('pointerup', () => lookTouch = null);
-  look.addEventListener('pointercancel', () => lookTouch = null);
-
-  const sprint = document.getElementById('sprint');
-
-  sprint.addEventListener('pointerdown', () => sprinting = true);
-  sprint.addEventListener('pointerup', () => sprinting = false);
-  sprint.addEventListener('pointercancel', () => sprinting = false);
-
-  function say(t) {
-    const el = document.getElementById('toast');
-    el.textContent = t;
-    el.style.opacity = 1;
-    clearTimeout(say.timer);
-    say.timer = setTimeout(() => el.style.opacity = 0, 850);
-  }
-
-  function shoot() {
-    const now = performance.now();
-    if (now - lastShot < 330) return;
-    lastShot = now;
-   weaponRecoil = 0.16;
-
-    const dir = new THREE.Vector3(0, 0, -1)
-      .applyEuler(camera.rotation).normalize();
-
-    let best = null;
-    let bestD = 32;
-
-    for (const z of zombies) {
-      if (z.hp <= 0) continue;
-
-      const center = z.g.position.clone()
-        .add(new THREE.Vector3(0, 1.1, 0));
-
-      const to = center.clone().sub(camera.position);
-      const d = to.length();
-
-      if (d > bestD) continue;
-
-      to.normalize();
-
-      if (to.dot(dir) > 0.97) {
-        best = z;
-        bestD = d;
-      }
-    }
-
-    if (best) {
-      best.hp -= 50;
-      say(best.hp <= 0 ? 'ЗОМБИ УБИТ' : 'ПОПАДАНИЕ');
-
-      if (best.hp <= 0) {
-        scene.remove(best.g);
-        kills++;
-        document.getElementById('kills').textContent = kills;
-      }
-    } else {
-      say('ПРОМАХ');
-    }
-  }
-
-  document.getElementById('fire')
-    .addEventListener('pointerdown', e => {
-      e.preventDefault();
-      shoot();
-    });
-
-  function damage(n) {
-    player.hp = Math.max(0, player.hp - n);
-    document.getElementById('hptext').textContent =
-      Math.ceil(player.hp);
-    document.getElementById('healthbar').style.width =
-      player.hp + '%';
-
-    if (player.hp <= 0) {
-      say('ВЫ ПОГИБЛИ · ОБНОВИТЕ СТРАНИЦУ');
-    }
-  }
-
-  const clock = new THREE.Clock();
-
-  function animate() {
-    requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.04);
-   weaponRecoil *= Math.exp(-12 * dt);
-weapon.rotation.x = weaponRecoil;
-
-    if (player.hp > 0) {
-      const forward = new THREE.Vector3(
-  -Math.sin(cameraYaw), 0, -Math.cos(cameraYaw)
-);
-
-const right = new THREE.Vector3(
-  Math.cos(cameraYaw), 0, -Math.sin(cameraYaw)
-);
-
-const v = forward.clone().multiplyScalar(move.y)
-  .add(right.clone().multiplyScalar(move.x));
-
-if (v.length() > 1) v.normalize();
-
-// Направление персонажа не меняет направление камеры
-
-      player.pos.addScaledVector(v,
-        (sprinting ? 6 : 3.8) * dt);
-
-      player.pos.x = THREE.MathUtils.clamp(player.pos.x, -24, 24);
-      player.pos.z = THREE.MathUtils.clamp(player.pos.z, -68, 12);
-
-      hero.position.copy(player.pos);
-      hero.rotation.y = player.yaw;
-      hero.visible = false;
-     const moving = v.length() > 0.08;
-const swing = moving
-  ? Math.sin(clock.elapsedTime * (sprinting ? 12 : 8)) * (sprinting ? 0.75 : 0.45)
-  : 0;
-
-hero.userData.leftLeg.rotation.x = swing;
-hero.userData.rightLeg.rotation.x = -swing;
-
-hero.userData.leftArm.rotation.x = -swing * 0.65;
-hero.userData.rightArm.rotation.x = swing * 0.65;
-
-    
-        camera.position.set(player.pos.x, 1.68, player.pos.z);
-        camera.rotation.order = 'YXZ';
-        camera.rotation.y = cameraYaw;
-        camera.rotation.x = player.pitch;
-      }
-
-      for (const z of zombies) {
-        if (z.hp <= 0) continue;
-
-        const dx = player.pos.x - z.g.position.x;
-        const dz = player.pos.z - z.g.position.z;
-        const d = Math.hypot(dx, dz);
-
-        if (d < 20 && d > 1.15) {
-          z.g.position.x += dx / d * 1.05 * dt;
-          z.g.position.z += dz / d * 1.05 * dt;
-          z.g.rotation.y = Math.atan2(dx, dz);
-        } else if (d <= 1.15 && performance.now() > z.attack) {
-          z.attack = performance.now() + 1250;
-          damage(8);
-          say('ВАС АТАКУЮТ!');
-        }
-      }
-    }
-
-    renderer.render(scene, camera);
-  }
-
-  animate();
-
-  window.addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
-} catch (error) {
-  console.error('DEAD WORLD ERROR:', error);
-
-  const note = document.getElementById('bottomnote');
-
-  note.style.color = '#ff5555';
-  note.style.fontSize = '14px';
-  note.style.background = '#111';
-  note.style.padding = '12px';
-
-  note.textContent =
-    'ОШИБКА: ' + error.message;
-}
+</script>
+</body>
+</html>
