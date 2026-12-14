@@ -162,6 +162,9 @@ try {
 
   let thirdPerson = false;
  let cameraYaw = 0;
+ // ОРУЖИЕ ДЛЯ ПЕРВОГО ЛИЦА
+const firstPersonWeapon = weapon.clone(true);
+scene.add(firstPersonWeapon);
 
   // Персонаж
   
@@ -331,9 +334,10 @@ const grip = new THREE.Mesh(
 grip.position.set(0, -0.16, 0.12);
 weapon.add(grip);
 
-weapon.position.set(0.1, -0.12, -0.2);
+weapon.position.set(0.08, -0.72, -0.22);
 weapon.rotation.x = -0.12;
 rightArm.add(weapon); 
+ weapon.position.set(0.1, -0.12, -0.2);
 
 part(new THREE.CapsuleGeometry(0.105, 0.42, 5, 10),
   0x354638, 0, -0.29, 0, rightArm);
