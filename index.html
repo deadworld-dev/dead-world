@@ -322,9 +322,56 @@ part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
 part(new THREE.BoxGeometry(0.3, 0.18, 0.44),
   0x242522, 0, -0.68, -0.08, leftLeg);
 
-const rightLeg = new THREE.Group();
-rightLeg.position.set(0.2, 0.82, 0);
-hero.add(rightLeg);
+
+const rightArm = new THREE.Group();
+rightArm.position.set(0.49, 1.58, 0);
+hero.add(rightArm);
+
+// Плечо
+part(new THREE.CapsuleGeometry(0.105, 0.38, 5, 10),
+  0x354638, 0, -0.25, 0, rightArm);
+
+// Предплечье
+part(new THREE.CapsuleGeometry(0.085, 0.28, 5, 10),
+  0x354638, 0, -0.58, -0.015, rightArm);
+
+// Кисть
+part(new THREE.SphereGeometry(0.105, 12, 10),
+  0xb98568, 0, -0.82, -0.035, rightArm);
+
+// ПИСТОЛЕТ
+const weapon = new THREE.Group();
+weapon.position.set(0, -0.82, -0.12);
+rightArm.add(weapon);
+
+// Затвор
+part(new THREE.BoxGeometry(0.14, 0.14, 0.43),
+  0x303532, 0, 0.055, -0.16, weapon);
+
+// Верхняя планка
+part(new THREE.BoxGeometry(0.10, 0.035, 0.32),
+  0x555c57, 0, 0.14, -0.16, weapon);
+
+// Рукоятка
+const grip = part(
+  new THREE.BoxGeometry(0.115, 0.25, 0.14),
+  0x292d29, 0, -0.13, 0.015, weapon
+);
+grip.rotation.x = -0.16;
+
+// Ствол
+part(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10),
+  0x171b19, 0, 0.055, -0.43, weapon
+).rotation.x = Math.PI / 2;
+
+// Спусковая скоба
+part(new THREE.BoxGeometry(0.025, 0.09, 0.13),
+  0x777d76, 0.015, -0.065, -0.10, weapon);
+
+// Прицел
+part(new THREE.BoxGeometry(0.035, 0.045, 0.045),
+  0x171b19, 0, 0.15, -0.32, weapon);
+
 
 part(new THREE.CapsuleGeometry(0.14, 0.48, 5, 10),
   0x303a32, 0, -0.31, 0, rightLeg);
@@ -404,6 +451,7 @@ scene.add(hero);
   let sprinting = false;
   let kills = 0;
   let lastShot = 0;
+  let weaponRecoil = 0;
 
   const left = document.getElementById('leftzone');
   const joy = document.getElementById('joy');
@@ -494,6 +542,7 @@ scene.add(hero);
     const now = performance.now();
     if (now - lastShot < 330) return;
     lastShot = now;
+   weaponRecoil = 0.16;
 
     const dir = new THREE.Vector3(0, 0, -1)
       .applyEuler(camera.rotation).normalize();
@@ -557,6 +606,8 @@ scene.add(hero);
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.04);
+   weaponRecoil *= Math.exp(-12 * dt);
+weapon.rotation.x = weaponRecoil;
 
     if (player.hp > 0) {
       const forward = new THREE.Vector3(
