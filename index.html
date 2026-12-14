@@ -37,7 +37,7 @@
  <div id="actions">
 
   <div class="action" id="sprint">БЕГ</div>
-  <div class="action" id="cameraToggle">КАМЕРА</div>
+  
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
@@ -163,8 +163,7 @@ try {
     speed: 4
   };
 
-  let thirdPerson = false;
- let cameraYaw = 0;
+  let cameraYaw = 0;
  
  
 
@@ -391,13 +390,7 @@ scene.add(hero);
 
 
 
-  document.getElementById('cameraToggle')
-    .addEventListener('pointerdown', () => {
-      thirdPerson = !thirdPerson;
-      say(thirdPerson
-        ? 'ВИД ОТ ТРЕТЬЕГО ЛИЦА'
-        : 'ВИД ОТ ПЕРВОГО ЛИЦА');
-    });
+  
 
   const zombies = [];
 
@@ -517,9 +510,7 @@ scene.add(hero);
   player.pitch = Math.max(-1.1,
     Math.min(1.1, player.pitch - dy * 0.0035));
 
-  if (!thirdPerson) {
-    player.yaw = cameraYaw;
-  }
+  
 });
     
   look.addEventListener('pointerup', () => lookTouch = null);
@@ -624,9 +615,7 @@ const v = forward.clone().multiplyScalar(move.y)
 
 if (v.length() > 1) v.normalize();
 
-if (v.length() > 0.08) {
-  player.yaw = Math.atan2(-v.x, -v.z);
-}
+// Направление персонажа не меняет направление камеры
 
       player.pos.addScaledVector(v,
         (sprinting ? 6 : 3.8) * dt);
@@ -636,7 +625,7 @@ if (v.length() > 0.08) {
 
       hero.position.copy(player.pos);
       hero.rotation.y = player.yaw;
-      hero.visible = thirdPerson;
+      hero.visible = false;
      const moving = v.length() > 0.08;
 const swing = moving
   ? Math.sin(clock.elapsedTime * (sprinting ? 12 : 8)) * (sprinting ? 0.75 : 0.45)
@@ -648,22 +637,10 @@ hero.userData.rightLeg.rotation.x = -swing;
 hero.userData.leftArm.rotation.x = -swing * 0.65;
 hero.userData.rightArm.rotation.x = swing * 0.65;
 
-      if (thirdPerson) {
-        camera.position.set(
-  player.pos.x + Math.sin(cameraYaw) * 4,
-  player.pos.y + 2.5,
-  player.pos.z + Math.cos(cameraYaw) * 4
-);
-
-camera.lookAt(
-  player.pos.x,
-  player.pos.y + 1.4,
-  player.pos.z
-);
-      } else {
+    
         camera.position.set(player.pos.x, 1.68, player.pos.z);
         camera.rotation.order = 'YXZ';
-        camera.rotation.y = player.yaw;
+        camera.rotation.y = cameraYaw;
         camera.rotation.x = player.pitch;
       }
 
