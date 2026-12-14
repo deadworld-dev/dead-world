@@ -44,7 +44,16 @@
 <div id="bottomnote">ДЕМО: временная графика, требуется интернет для загрузки 3D-движка</div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+try {
+console.log('DEAD WORLD: запуск начался');
+
+window.addEventListener('error', (e) => {
+ alert('Ошибка игры: ' + e.message);
+});
+
+window.addEventListener('unhandledrejection', (e) => {
+ alert('Ошибка загрузки: ' + e.reason);
+});
  const root=document.getElementById('game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x89918a);scene.fog=new THREE.Fog(0x89918a,18,65);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,100);camera.position.set(0,1.7,5);
@@ -159,7 +168,10 @@ window.addEventListener('resize',()=>{
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
-</script>
+} catch (error) {
+ alert('Ошибка запуска DEAD WORLD: ' + error.message);
+ console.error(error);
+}</script>
 </body>
 </html>
 
