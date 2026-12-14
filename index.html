@@ -469,6 +469,9 @@ scene.add(hero);
 
     lastLook = { x: e.clientX, y: e.clientY };
     cameraYaw -= dx * 0.004;
+   if (!thirdPerson) {
+  player.yaw = cameraYaw;
+}
     player.pitch = Math.max(-1.1,
       Math.min(1.1, player.pitch - dy * 0.0035));
   });
@@ -560,16 +563,19 @@ scene.add(hero);
 
     if (player.hp > 0) {
       const forward = new THREE.Vector3(
-        -Math.sin(player.yaw), 0, -Math.cos(player.yaw)
-      );
-      const right = new THREE.Vector3(
-        Math.cos(player.yaw), 0, -Math.sin(player.yaw)
-      );
+  -Math.sin(cameraYaw), 0, -Math.cos(cameraYaw)
+);
+const right = new THREE.Vector3(
+  Math.cos(cameraYaw), 0, -Math.sin(cameraYaw)
+);
 
       const v = forward.multiplyScalar(move.y)
         .add(right.multiplyScalar(move.x));
 
       if (v.length() > 1) v.normalize();
+     if (v.length() > 0.08) {
+  player.yaw = Math.atan2(-v.x, -v.z);
+}
 
       player.pos.addScaledVector(v,
         (sprinting ? 6 : 3.8) * dt);
@@ -593,11 +599,16 @@ hero.userData.rightArm.rotation.x = swing * 0.65;
 
       if (thirdPerson) {
         camera.position.set(
-          player.pos.x + Math.sin(player.yaw) * 4,
-          player.pos.y + 2.5,
-          player.pos.z + Math.cos(player.yaw) * 4
-        );
-        camera.lookAt(player.pos.x, 1.4, player.pos.z);
+  player.pos.x + Math.sin(cameraYaw) * 4,
+  player.pos.y + 2.5,
+  player.pos.z + Math.cos(cameraYaw) * 4
+);
+
+camera.lookAt(
+  player.pos.x,
+  player.pos.y + 1.4,
+  player.pos.z
+);
       } else {
         camera.position.set(player.pos.x, 1.68, player.pos.z);
         camera.rotation.order = 'YXZ';
