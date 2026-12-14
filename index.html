@@ -152,8 +152,18 @@ if(thirdPerson){
 }
  for(const z of zombies){if(z.hp<=0)continue;const dx=player.pos.x-z.g.position.x,dz=player.pos.z-z.g.position.z,d=Math.hypot(dx,dz);if(d<20&&d>1.15){z.g.position.x+=dx/d*1.05*dt;z.g.position.z+=dz/d*1.05*dt;z.g.rotation.y=Math.atan2(dx,dz)}else if(d<=1.15&&performance.now()>z.attack){z.attack=performance.now()+1250;damage(8);say('ВАС АТАКУЮТ!')}}
  }
- renderer.render(scene,camera)}
+ renderer.render(scene,camera);
+}
+
 animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
 </script>
 </body></html>
