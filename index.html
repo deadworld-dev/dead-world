@@ -41,14 +41,17 @@
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
-<div id="bottomnote">ДЕМО: временная графика, требуется интернет для загрузки 3D-движка</div>
+<div id="bottomnote">ДЕМО: временная графика...</div>
 </div>
 
+</div>
 
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 try {
+ const THREE = await import(
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
+);
   const root = document.getElementById('game');
 
   const scene = new THREE.Scene();
