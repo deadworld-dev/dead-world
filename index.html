@@ -673,16 +673,16 @@ hero.userData.rightArm.rotation.x = swing * 0.65;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
   });
-
 } catch (error) {
-  console.error(error);
-  document.getElementById('bottomnote').textContent =
-    'ОШИБКА ИГРЫ: ' + error.message;
+  console.error('DEAD WORLD ERROR:', error);
+
+  const note = document.getElementById('bottomnote');
+
+  note.style.color = '#ff5555';
+  note.style.fontSize = '14px';
+  note.style.background = '#111';
+  note.style.padding = '12px';
+
+  note.textContent =
+    'ОШИБКА: ' + error.message;
 }
-</script>
-
-
-
-</body>
-</html>
-
