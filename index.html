@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DEAD WORLD · First Person 0.5</title>
+<title>DEAD WORLD · First Person 0.9</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -39,7 +39,7 @@
 <div id="game"></div>
 <div id="hud">
  <div id="top">
-  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.5 · FIRST-PERSON</div></div>
+  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.9 · FIRST-PERSON</div></div>
   <div class="panel"><div>ЗДОРОВЬЕ <b id="hptext">100</b></div><div id="health"><div id="healthbar"></div></div><div style="margin-top:5px">УБИЙСТВА: <b id="kills">0</b></div></div>
  </div>
  <div id="hint">ДВИЖЕНИЕ СЛЕВА · ПОВОРОТ СПРАВА</div><div id="cross">+</div><div id="toast"></div><div id="ammo"><span id="magAmmo">12</span> / <span id="reserveAmmo">48</span></div>
@@ -51,7 +51,7 @@
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
-<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · FIRST-PERSON BUILD 0.8</div>
+<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · FIRST-PERSON BUILD 0.9</div>
 </div>
 
 <script type="module">
@@ -398,15 +398,6 @@ try {
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * 5;
     const z = -14 - i * 9;
-    for (const side of [-1, 1]) {
-      for (const end of [-1, 1]) {
-        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.18, 12), mat(0x171a19));
-        wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(x + side * 1.08, 0.36, z + end * 1.25);
-        wheel.castShadow = true;
-        scene.add(wheel);
-      }
-    }
   }
   for (let i = 0; i < 95; i++) {
     const piece = new THREE.Mesh(
@@ -1397,6 +1388,7 @@ rightArm.rotation.z = -0.08;
       const pullDown = reach(progress, .20, .43);
       const insertIn = reach(progress, .49, .72);
       const rack = reach(progress,.80,.88) * (1 - reach(progress,.92,.99));
+      slide.position.z = 0.115 * rack; // Затвор физически отходит назад и возвращается.
       const handReach = Math.max(reachIn * (1-pullDown), insertIn * (1-reach(progress,.73,.80)));
       // Ладонь физически подводится к шахте магазина, а не остаётся у бедра.
       leftArm.position.x = THREE.MathUtils.lerp(-0.43, -0.075, handReach);
