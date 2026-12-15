@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DEAD WORLD · Prototype 0.1</title>
+<title>DEAD WORLD · Environment Pass 0.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -14,13 +14,16 @@
 #healthbar{height:100%;width:100%;background:#c64e45}
 #hint{position:absolute;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#cbd4ce;font-size:12px;text-shadow:0 1px 3px #000}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:#dce7dc;text-shadow:0 1px 4px #000}
-#leftzone{position:absolute;left:0;bottom:0;width:48%;height:52%;pointer-events:auto;touch-action:none}
-#lookzone{position:absolute;left:48%;right:0;top:12%;height:76%;pointer-events:auto}
-#joybase{position:absolute;left:28px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:116px;height:116px;border-radius:50%;background:rgba(210,225,215,.12);border:1px solid rgba(255,255,255,.25);pointer-events:none}
-#joy{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:rgba(225,235,228,.48);border:1px solid rgba(255,255,255,.55)}
-#actions{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+#leftzone{position:absolute;left:0;bottom:0;width:48%;height:58%;pointer-events:auto;touch-action:none;z-index:2}
+#lookzone{position:absolute;left:46%;right:0;top:10%;height:78%;pointer-events:auto;touch-action:none;z-index:1}
+#joybase{position:absolute;left:24px;bottom:calc(env(safe-area-inset-bottom) + 30px);width:124px;height:124px;border-radius:50%;background:rgba(210,225,215,.12);border:1px solid rgba(255,255,255,.25);pointer-events:none}
+#joy{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(225,235,228,.48);border:1px solid rgba(255,255,255,.55)}
+#actions{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;gap:10px;align-items:flex-end;pointer-events:auto;z-index:5}
 .action{width:66px;height:66px;touch-action:none;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,28,25,.72);color:white;font-weight:700;font-size:12px;display:grid;place-items:center;user-select:none}
-#fire{width:78px;height:78px;background:rgba(132,48,39,.78)}
+#fire{width:82px;height:82px;background:rgba(132,48,39,.82)}
+.action.active{transform:scale(.94);filter:brightness(1.35);box-shadow:0 0 0 3px rgba(220,240,225,.18)}
+#sprint.active{background:rgba(73,116,76,.92)}
+#fire.active{background:rgba(190,55,43,.98)}
 #reload{width:58px;height:58px;font-size:10px;background:rgba(45,65,57,.82)}
 #ammo{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 112px);padding:7px 11px;background:rgba(5,10,9,.68);border:1px solid rgba(220,240,225,.2);border-radius:9px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
 .action:active{transform:scale(.94);background:rgba(75,90,78,.9)}
@@ -28,7 +31,7 @@
 #toast{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
 #bottomnote{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:10px;color:#b5c0b8;opacity:.8}
 #damagefx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(130,12,8,.62) 100%);transition:opacity .12s}
-#weatherToggle{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 72px);pointer-events:auto;border:1px solid rgba(220,240,225,.25);border-radius:9px;padding:7px 10px;background:rgba(5,10,9,.62);color:#e8eee9;font-size:11px;font-weight:700}
+#weatherToggle{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 72px);pointer-events:auto;z-index:6;border:1px solid rgba(220,240,225,.25);border-radius:9px;padding:7px 10px;background:rgba(5,10,9,.62);color:#e8eee9;font-size:11px;font-weight:700}
 #hint{top:calc(env(safe-area-inset-top) + 112px)}
 </style>
 </head>
@@ -36,10 +39,10 @@
 <div id="game"></div>
 <div id="hud">
  <div id="top">
-  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.1 · ДЕНЬ 01</div></div>
+  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.3 · ENVIRONMENT PASS</div></div>
   <div class="panel"><div>ЗДОРОВЬЕ <b id="hptext">100</b></div><div id="health"><div id="healthbar"></div></div><div style="margin-top:5px">УБИЙСТВА: <b id="kills">0</b></div></div>
  </div>
- <div id="hint">ДВИЖЕНИЕ СЛЕВА · ОБЗОР СПРАВА</div><div id="cross">+</div><div id="toast"></div><div id="ammo"><span id="magAmmo">12</span> / <span id="reserveAmmo">48</span></div>
+ <div id="hint">ДВИЖЕНИЕ СЛЕВА · ПОВОРОТ СПРАВА</div><div id="cross">+</div><div id="toast"></div><div id="ammo"><span id="magAmmo">12</span> / <span id="reserveAmmo">48</span></div>
  <div id="leftzone"><div id="joybase"><div id="joy"></div></div></div><div id="lookzone"></div>
  <div id="actions">
 
@@ -48,7 +51,7 @@
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
-<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · SURVIVAL BUILD</div>
+<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · ENVIRONMENT PASS 0.3</div>
 </div>
 
 <script type="module">
@@ -106,6 +109,118 @@ try {
   const mat = (c, r = 0.9) =>
     new THREE.MeshStandardMaterial({ color: c, roughness: r });
 
+  // Набор процедурных поверхностей окружения. Карты создаются локально,
+  // поэтому сборка не зависит от скачивания текстур и остаётся одним HTML-файлом.
+  function makeSurfaceTexture(kind, size = 512) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const palettes = {
+      asphalt: ['#343936','#424641','#292e2b'],
+      plaster: ['#77786e','#8b897d','#62675f'],
+      brick: ['#66594d','#78685a','#514940'],
+      roof: ['#343b38','#454a45','#252c29'],
+      bark: ['#493d31','#5c4b38','#302a23'],
+      metal: ['#3d4645','#59605c','#29312f']
+    };
+    const palette = palettes[kind] || palettes.plaster;
+    ctx.fillStyle = palette[0]; ctx.fillRect(0,0,size,size);
+    for (let i=0;i<(kind==='asphalt'?18000:11000);i++) {
+      const x=Math.random()*size, y=Math.random()*size;
+      const c=palette[Math.floor(Math.random()*palette.length)];
+      const a=0.08+Math.random()*0.22;
+      ctx.globalAlpha=a; ctx.fillStyle=c;
+      const w=kind==='brick'? 8+Math.random()*22 : 1+Math.random()*5;
+      const h=kind==='brick'? 3+Math.random()*8 : 1+Math.random()*4;
+      ctx.fillRect(x,y,w,h);
+    }
+    ctx.globalAlpha=1;
+    if (kind==='brick') {
+      for(let y=0;y<size;y+=34){
+        ctx.fillStyle='rgba(25,25,22,.48)';ctx.fillRect(0,y,size,3);
+        const offset=(Math.floor(y/34)%2)*34;
+        for(let x=offset;x<size;x+=68)ctx.fillRect(x,y,2,34);
+      }
+    }
+    if (kind==='asphalt') {
+      for(let i=0;i<34;i++){
+        let x=Math.random()*size,y=Math.random()*size;
+        ctx.strokeStyle='rgba(15,18,16,.55)';ctx.lineWidth=1+Math.random()*2;
+        ctx.beginPath();ctx.moveTo(x,y);
+        for(let j=0;j<4;j++){x+=(Math.random()-.5)*36;y+=8+Math.random()*22;ctx.lineTo(x,y);}
+        ctx.stroke();
+      }
+    }
+    if (kind==='bark') {
+      for(let x=0;x<size;x+=18){ctx.fillStyle='rgba(18,14,10,.22)';ctx.fillRect(x+Math.random()*7,0,2+Math.random()*5,size);}
+    }
+    const texture=new THREE.CanvasTexture(canvas);
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);
+    return texture;
+  }
+  const asphaltMap=makeSurfaceTexture('asphalt');
+  asphaltMap.repeat.set(2,18);
+  const plasterMap=makeSurfaceTexture('plaster');
+  const brickMap=makeSurfaceTexture('brick');
+  const roofMap=makeSurfaceTexture('roof');
+  const barkMap=makeSurfaceTexture('bark');
+  const metalMap=makeSurfaceTexture('metal');
+  const asphaltMaterial=new THREE.MeshStandardMaterial({map:asphaltMap,color:0xaaaaaa,roughness:1});
+  const buildingMaterials=[
+    new THREE.MeshStandardMaterial({map:plasterMap,color:0xc0bbae,roughness:1}),
+    new THREE.MeshStandardMaterial({map:brickMap,color:0xb5a99a,roughness:1}),
+    new THREE.MeshStandardMaterial({map:plasterMap,color:0x92968d,roughness:1})
+  ];
+  const roofMaterial=new THREE.MeshStandardMaterial({map:roofMap,color:0xaaaaaa,roughness:1});
+  const barkMaterial=new THREE.MeshStandardMaterial({map:barkMap,color:0xb0a18d,roughness:1});
+  const wreckMaterial=new THREE.MeshStandardMaterial({map:metalMap,color:0x9ca39e,roughness:0.82,metalness:0.22});
+
+  // Процедурные материалы персонажей: текстуры создаются прямо в браузере.
+  // Это первая визуальная итерация, без внешних файлов и дополнительных загрузок.
+  function makeCharacterTexture(kind = 'cloth') {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    const isSkin = kind === 'skin';
+    ctx.fillStyle = isSkin ? '#b9b2a1' : '#aaa99b';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 9500; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256;
+      const a = 0.035 + Math.random() * 0.17;
+      if (isSkin) {
+        ctx.fillStyle = Math.random() > 0.72
+          ? `rgba(76,48,39,${a})` : `rgba(238,222,190,${a})`;
+        ctx.beginPath(); ctx.arc(x, y, Math.random() * 2.2 + 0.3, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(28,31,27,${a})`;
+        ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 2);
+      }
+    }
+    if (!isSkin) {
+      for (let y = 0; y < 256; y += 8) {
+        ctx.fillStyle = 'rgba(230,225,205,0.055)';
+        ctx.fillRect(0, y, 256, 1);
+      }
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    return texture;
+  }
+  const zombieSkinTexture = makeCharacterTexture('skin');
+  const zombieClothTexture = makeCharacterTexture('cloth');
+  const heroClothTexture = makeCharacterTexture('cloth');
+  const heroSkinTexture = makeCharacterTexture('skin');
+  const heroFabricMaterial = new THREE.MeshStandardMaterial({
+    color: 0x66745b, map: heroClothTexture, roughness: 1
+  });
+  const heroSkinMaterial = new THREE.MeshStandardMaterial({
+    color: 0xb98568, map: heroSkinTexture, roughness: 0.92
+  });
+
   // Процедурная текстура грунта: зерно и мелкие камни создаются локально,
   // поэтому игре не нужны дополнительные загрузки изображений.
   function makeGroundTexture() {
@@ -142,7 +257,7 @@ try {
   scene.add(ground);
 
   // Разбитая асфальтовая улица и обочины задают читаемую структуру локации.
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 145), mat(0x303431));
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 145), asphaltMaterial);
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, 0.018, -25);
   road.receiveShadow = true;
@@ -161,9 +276,10 @@ try {
   }
 
   function box(x, y, z, w, h, d, color) {
+    const material = color && color.isMaterial ? color : mat(color);
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, d),
-      mat(color)
+      material
     );
     m.position.set(x, y, z);
     m.castShadow = true;
@@ -181,15 +297,17 @@ try {
 
     box(x, h / 2, z, 4 + Math.random() * 3, h,
       3 + Math.random() * 3,
-      [0x555b56, 0x66685f, 0x494f4c, 0x77766b][i % 4]);
+      buildingMaterials[i % buildingMaterials.length]);
 
     box(x, h + 0.12, z, 4.2 + Math.random() * 2,
-      0.22, 3.2, 0x343a35);
+      0.22, 3.2, roofMaterial);
 
     for (let wy = 1.2; wy < h - 0.4; wy += 1.5) {
       for (let wx = -1; wx <= 1; wx += 2) {
         box(x + wx * 0.8, wy, z + 1.53,
           0.48, 0.65, 0.06, 0x273b3d);
+        // Потёртые бетонные рамки вокруг окон.
+        for(const edge of [-1,1]) box(x+wx*0.8+edge*0.27,wy,z+1.57,0.045,0.73,0.045,0x77766b);
       }
     }
   }
@@ -201,7 +319,7 @@ try {
 
     const trunk = new THREE.Mesh(
       new THREE.CylinderGeometry(0.13, 0.22, 2.4, 5),
-      mat(0x40382e)
+      barkMaterial
     );
     trunk.position.set(x, 1.2, z);
     scene.add(trunk);
@@ -217,7 +335,7 @@ try {
   // Разбитые машины
   for (let i = 0; i < 5; i++) {
     const car = box((i - 2) * 5, 0.65, -14 - i * 9,
-      2.2, 1.1, 4, 0x454b4a);
+      2.2, 1.1, 4, wreckMaterial);
     car.rotation.y = (Math.random() - 0.5) * 0.4;
 
     box(car.position.x, 1.25, car.position.z,
@@ -249,6 +367,28 @@ try {
     scene.add(piece);
   }
 
+  // Лужи, сорняки и обломки у обочин добавляют масштаб и следы запустения.
+  const puddleMaterial = new THREE.MeshStandardMaterial({
+    color:0x465452, roughness:0.22, metalness:0.18,
+    transparent:true, opacity:0.78
+  });
+  for(let i=0;i<22;i++){
+    const side=Math.random()<0.5?-1:1;
+    const puddle=new THREE.Mesh(new THREE.CircleGeometry(0.35+Math.random()*0.9,18),puddleMaterial);
+    puddle.rotation.x=-Math.PI/2;
+    puddle.scale.y=0.35+Math.random()*0.5;
+    puddle.position.set(side*(5.6+Math.random()*3.5),0.025,-Math.random()*72+5);
+    scene.add(puddle);
+  }
+  const weedMaterial=mat(0x394735,1);
+  for(let i=0;i<115;i++){
+    const x=(Math.random()<0.5?-1:1)*(5.4+Math.random()*8);
+    const z=8-Math.random()*78;
+    const h=0.12+Math.random()*0.38;
+    const weed=new THREE.Mesh(new THREE.ConeGeometry(0.045+Math.random()*0.045,h,4),weedMaterial);
+    weed.position.set(x,h*0.5,z);weed.rotation.z=(Math.random()-.5)*0.45;scene.add(weed);
+  }
+
   const player = {
     pos: new THREE.Vector3(0, 0, 5),
     yaw: 0,
@@ -265,6 +405,7 @@ try {
   
 // ПЕРСОНАЖ DEAD WORLD
 const hero = new THREE.Group();
+// Текстурированная одежда и кожа главного героя.
 // Экипировка выжившего
 part(new THREE.BoxGeometry(0.66, 0.62, 0.045),
   0x303b32, 0, 1.28, -0.215);
@@ -300,13 +441,12 @@ part(new THREE.BoxGeometry(0.13, 0.22, 0.09),
 part(new THREE.BoxGeometry(0.025, 0.16, 0.025),
   0x171b18, 0.36, 1.73, -0.12);
 function part(geometry, color, x, y, z, parent = hero) {
-  const mesh = new THREE.Mesh(
-    geometry,
-    new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.9
-    })
-  );
+  const material = color && color.isMaterial ? color : new THREE.MeshStandardMaterial({
+    color, roughness: 0.9,
+    map: (color === 0x354638 || color === 0x303a32 || color === 0x303b32) ? heroClothTexture :
+         (color === 0xb98568 ? heroSkinTexture : null)
+  });
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
   parent.add(mesh);
   return mesh;
@@ -511,6 +651,39 @@ rightArm.rotation.z = -0.08;
 
   const zombies = [];
 
+  // Звуки генерируются Web Audio, поэтому отдельные аудиофайлы не нужны.
+  // На iPhone звук разблокируется первым нажатием игрока.
+  let audioContext = null;
+  function playSfx(kind, type = 'normal') {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const now = audioContext.currentTime;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+      osc.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
+      filter.type = 'lowpass';
+      let startFreq = 100, endFreq = 45, duration = 0.18, volume = 0.10, wave = 'sawtooth';
+      if (kind === 'shot') { startFreq = 115; endFreq = 38; duration = 0.10; volume = 0.16; wave = 'square'; filter.frequency.value = 850; }
+      if (kind === 'hit') { startFreq = 180; endFreq = 70; duration = 0.09; volume = 0.075; wave = 'triangle'; }
+      if (kind === 'normal') { startFreq = 95; endFreq = 48; duration = 0.24; volume = 0.09; }
+      if (kind === 'runner') { startFreq = 230; endFreq = 75; duration = 0.13; volume = 0.08; wave = 'sawtooth'; }
+      if (kind === 'heavy') { startFreq = 58; endFreq = 28; duration = 0.38; volume = 0.15; wave = 'triangle'; }
+      if (kind === 'crawler') { startFreq = 125; endFreq = 42; duration = 0.29; volume = 0.10; wave = 'sawtooth'; }
+      if (kind === 'armored') { startFreq = 145; endFreq = 55; duration = 0.22; volume = 0.12; wave = 'square'; }
+      osc.type = wave;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.start(now); osc.stop(now + duration + 0.02);
+    } catch (e) { /* звук не должен останавливать игровой процесс */ }
+  }
+
   // Все параметры вынесены в отдельную таблицу. Позже для новой локации
   // достаточно будет поменять её пул типов, не переписывая поведение зомби.
   const ZOMBIE_TYPES = {
@@ -578,9 +751,15 @@ rightArm.rotation.z = -0.08;
     const g = new THREE.Group();
     g.scale.setScalar(stats.scale);
     if (stats.lowProfile) g.scale.y = 0.62;
-    const skin = mat(stats.skin);
-    const cloth = mat(stats.cloth);
+    const skin = new THREE.MeshStandardMaterial({
+      color: stats.skin, map: zombieSkinTexture, roughness: 0.96
+    });
+    const cloth = new THREE.MeshStandardMaterial({
+      color: stats.cloth, map: zombieClothTexture, roughness: 1
+    });
     const dark = mat(0x302d29);
+    const woundMat = mat(0x512d28, 1);
+    const boneMat = mat(0xaaa18a, 0.95);
 
     // Корпус и голова имеют отдельные точки вращения для живой походки.
     const torso = new THREE.Group();
@@ -592,6 +771,22 @@ rightArm.rotation.z = -0.08;
     );
     chest.position.y = 0.03;
     torso.add(chest);
+    // Рваные края ткани, грязь и пятна засохшей крови.
+    for (let i = 0; i < 5; i++) {
+      const tear = new THREE.Mesh(
+        new THREE.ConeGeometry(0.055 + Math.random() * 0.035, 0.13 + Math.random() * 0.1, 3),
+        i % 2 ? dark : cloth
+      );
+      tear.position.set((Math.random() - 0.5) * 0.48, -0.36 - Math.random() * 0.08, -0.18);
+      tear.rotation.z = Math.PI + (Math.random() - 0.5) * 0.7;
+      torso.add(tear);
+    }
+    for (let i = 0; i < 4; i++) {
+      const stain = new THREE.Mesh(new THREE.SphereGeometry(0.055 + Math.random() * 0.055, 7, 6), woundMat);
+      stain.scale.set(1.3, 0.7, 0.18);
+      stain.position.set((Math.random() - 0.5) * 0.38, (Math.random() - 0.5) * 0.48, -0.185);
+      torso.add(stain);
+    }
     const hitboxes = [];
     hitboxes.push(addHitbox(torso,
       new THREE.SphereGeometry(0.39, 10, 8),
@@ -611,7 +806,34 @@ rightArm.rotation.z = -0.08;
       new THREE.SphereGeometry(0.24, 10, 8), skin
     );
     head.position.y = 0.13;
+    head.scale.set(1, 1.08, 0.92);
     headPivot.add(head);
+    // Провалы щёк, рваная кожа и светлые мутные зрачки читаются на расстоянии.
+    for (const side of [-1, 1]) {
+      const socket = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 7), woundMat);
+      socket.position.set(side * 0.086, 0.16, -0.205);
+      headPivot.add(socket);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.021, 7, 6), mat(0xc3b77b));
+      pupil.position.set(side * 0.086, 0.16, -0.249);
+      headPivot.add(pupil);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.035, 0.055), dark);
+      brow.position.set(side * 0.085, 0.225, -0.205);
+      brow.rotation.z = side * -0.18;
+      headPivot.add(brow);
+    }
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.035), woundMat);
+    mouth.position.set(0, 0.015, -0.225);
+    headPivot.add(mouth);
+    for (let tooth = -1; tooth <= 1; tooth++) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, 0.018), boneMat);
+      t.position.set(tooth * 0.045, 0.018, -0.247);
+      headPivot.add(t);
+    }
+    // Шрамы на лице.
+    const scar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.13, 0.018), woundMat);
+    scar.position.set(-0.15, 0.13, -0.16);
+    scar.rotation.z = -0.35;
+    headPivot.add(scar);
     hitboxes.push(addHitbox(headPivot,
       new THREE.SphereGeometry(0.245, 10, 8),
       new THREE.Vector3(0, 0.13, 0), 'head', stats.headDamage));
@@ -655,6 +877,10 @@ rightArm.rotation.z = -0.08;
       );
       hand.position.set(0, -0.77, -0.055);
       pivot.add(hand);
+      const wristBand = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 5, 9), woundMat);
+      wristBand.rotation.x = Math.PI / 2;
+      wristBand.position.set(0, -0.68, -0.055);
+      pivot.add(wristBand);
       arms.push(pivot);
       hitboxes.push(addHitbox(pivot,
         new THREE.SphereGeometry(0.19, 8, 7),
@@ -717,21 +943,27 @@ rightArm.rotation.z = -0.08;
       attack: 0, attackStarted: -10,
       hitUntil: 0, walkPhase: Math.random() * Math.PI * 2,
       torso, headPivot, arms, legs, moving: false,
-      dying: false, deathStarted: 0, legSlowUntil: 0
+      dying: false, deathStarted: 0, legSlowUntil: 0, lastHitZone: null, staggerUntil: 0
     });
   }
 
-  for (let i = 0; i < 9; i++) {
-    spawnZombie(
-      (Math.random() - 0.5) * 16,
-      -8 - Math.random() * 36
-    );
+  function spawnLocationWave(locationKey, count = 9) {
+    if (LOCATION_ZOMBIE_POOLS[locationKey]) currentLocation = locationKey;
+    for (let i = 0; i < count; i++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      spawnZombie(side * (3 + Math.random() * 7), -8 - Math.random() * 36);
+    }
   }
+
+  // Стартовая волна деревни. Для будущих карт вызываем spawnLocationWave('city'),
+  // spawnLocationWave('forest') и т.д. после загрузки соответствующей локации.
+  spawnLocationWave('village', 9);
 
   let move = { x: 0, y: 0 };
   let lookTouch = null;
   let lastLook = { x: 0, y: 0 };
   let sprinting = false;
+  let fireHeld = false;
   let kills = 0;
   let lastShot = 0;
   let weaponRecoil = 0;
@@ -772,8 +1004,8 @@ rightArm.rotation.z = -0.08;
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
 
-    let dx = (e.clientX - cx) / 48;
-    let dy = (e.clientY - cy) / 48;
+    let dx = (e.clientX - cx) / 52;
+    let dy = (e.clientY - cy) / 52;
     const l = Math.hypot(dx, dy);
 
     if (l > 1) {
@@ -782,7 +1014,7 @@ rightArm.rotation.z = -0.08;
     }
 
     move = { x: dx, y: -dy };
-    joy.style.transform = `translate(${dx * 34}px,${dy * 34}px)`;
+    joy.style.transform = `translate(${dx * 38}px,${dy * 38}px)`;
   }
 
   function joyEnd() {
@@ -825,11 +1057,19 @@ rightArm.rotation.z = -0.08;
   const sprint = document.getElementById('sprint');
   window.addEventListener('contextmenu', e => e.preventDefault());
 
-  sprint.addEventListener('pointerdown', () => sprinting = true);
-  sprint.addEventListener('pointerup', () => sprinting = false);
-  sprint.addEventListener('pointercancel', () => sprinting = false);
-  sprint.addEventListener('lostpointercapture', () => sprinting = false);
-  sprint.addEventListener('pointerleave', () => sprinting = false);
+  sprint.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    sprint.setPointerCapture(e.pointerId);
+    sprinting = true;
+    sprint.classList.add('active');
+  });
+  function stopSprint() {
+    sprinting = false;
+    sprint.classList.remove('active');
+  }
+  sprint.addEventListener('pointerup', stopSprint);
+  sprint.addEventListener('pointercancel', stopSprint);
+  sprint.addEventListener('lostpointercapture', stopSprint);
 
   function say(t) {
     const el = document.getElementById('toast');
@@ -858,6 +1098,7 @@ rightArm.rotation.z = -0.08;
       return;
     }
     lastShot = now;
+    playSfx('shot');
     ammo--;
     updateAmmo();
     weaponRecoil = 0.16;
@@ -891,6 +1132,9 @@ rightArm.rotation.z = -0.08;
       const dealtDamage = 50 * multiplier;
       targetZombie.hp -= dealtDamage;
       targetZombie.hitUntil = clock.elapsedTime + 0.22;
+      targetZombie.lastHitZone = zone;
+      targetZombie.staggerUntil = clock.elapsedTime + (zone === 'head' ? 0.42 : 0.24);
+      playSfx('hit');
 
       if (zone === 'leg') {
         targetZombie.legSlowUntil = clock.elapsedTime + 2.2;
@@ -914,11 +1158,21 @@ rightArm.rotation.z = -0.08;
     }
   }
 
-  document.getElementById('fire')
-    .addEventListener('pointerdown', e => {
-      e.preventDefault();
-      shoot();
-    });
+  const fireButton = document.getElementById('fire');
+  fireButton.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    fireButton.setPointerCapture(e.pointerId);
+    fireHeld = true;
+    fireButton.classList.add('active');
+    shoot();
+  });
+  function stopFire() {
+    fireHeld = false;
+    fireButton.classList.remove('active');
+  }
+  fireButton.addEventListener('pointerup', stopFire);
+  fireButton.addEventListener('pointercancel', stopFire);
+  fireButton.addEventListener('lostpointercapture', stopFire);
 
   function damage(n) {
     const damageFx = document.getElementById('damagefx');
@@ -966,6 +1220,8 @@ rightArm.rotation.z = -0.08;
 
   function animate() {
     requestAnimationFrame(animate);
+    // Удержание кнопки огня даёт непрерывную стрельбу с заданной скорострельностью.
+    if (fireHeld && performance.now() - lastShot >= 330) shoot();
     const dt = Math.min(clock.getDelta(), 0.04);
    weaponRecoil *= Math.exp(-12 * dt);
 
@@ -1023,7 +1279,7 @@ if (v.length() > 1) v.normalize();
 // Направление персонажа не меняет направление камеры
 
       player.pos.addScaledVector(v,
-        (sprinting ? 6 : 3.8) * dt);
+        (sprinting ? 6.8 : 4.2) * dt);
 
       player.pos.x = THREE.MathUtils.clamp(player.pos.x, -24, 24);
       player.pos.z = THREE.MathUtils.clamp(player.pos.z, -68, 12);
@@ -1082,6 +1338,7 @@ hero.userData.rightLeg.rotation.x = -swing;
           if (player.hp > 0 && d <= range && performance.now() > z.attack) {
             z.attack = performance.now() + z.attackCooldown;
             z.attackStarted = clock.elapsedTime;
+            playSfx(z.type);
             damage(z.damage);
             say(z.typeName + ' АТАКУЕТ!');
           }
@@ -1092,29 +1349,63 @@ hero.userData.rightLeg.rotation.x = -swing;
         const gait = z.moving ? Math.sin(z.walkPhase) : 0;
         const gaitStrength = z.type === 'heavy' ? 0.42 : z.type === 'runner' ? 0.82 : 0.62;
         const attackAge = clock.elapsedTime - z.attackStarted;
-        const attackPulse = attackAge >= 0 && attackAge < 0.48
-          ? Math.sin((attackAge / 0.48) * Math.PI)
+        const attackDuration = z.type === 'heavy' ? 0.78 : z.type === 'runner' ? 0.30 : z.type === 'crawler' ? 0.62 : 0.48;
+        const attackPulse = attackAge >= 0 && attackAge < attackDuration
+          ? Math.sin((attackAge / attackDuration) * Math.PI)
           : 0;
         const hitPulse = z.hitUntil > clock.elapsedTime
           ? (z.hitUntil - clock.elapsedTime) / 0.22
           : 0;
+        const stagger = z.staggerUntil > clock.elapsedTime
+          ? (z.staggerUntil - clock.elapsedTime) / (z.lastHitZone === 'head' ? 0.42 : 0.24)
+          : 0;
 
         z.legs[0].rotation.x = gait * gaitStrength;
         z.legs[1].rotation.x = -gait * gaitStrength;
-        z.arms[0].rotation.x = -0.18 - gait * gaitStrength * 0.62 - attackPulse * 0.9;
-        z.arms[1].rotation.x = -0.18 + gait * gaitStrength * 0.62 - attackPulse * 0.9;
-        z.arms[0].rotation.z = 0.12 + attackPulse * 0.18;
-        z.arms[1].rotation.z = -0.12 - attackPulse * 0.18;
+        let armAttack = attackPulse * 0.9;
+        let torsoAttack = attackPulse * 0.28;
+        if (z.type === 'runner') {
+          // Бегун резко бросается вперёд обеими руками.
+          armAttack = attackPulse * 1.35;
+          torsoAttack = attackPulse * 0.58;
+        } else if (z.type === 'heavy') {
+          // Тяжёлый сначала замахивается, затем наносит широкий удар.
+          armAttack = attackPulse * 1.15;
+          torsoAttack = attackPulse * 0.42;
+          z.arms[0].rotation.z = 0.12 + attackPulse * 0.55;
+          z.arms[1].rotation.z = -0.12 - attackPulse * 0.55;
+        } else if (z.type === 'crawler') {
+          // Ползун атакует низким рывком рук.
+          armAttack = attackPulse * 1.05;
+          torsoAttack = attackPulse * 0.18;
+        } else if (z.type === 'armored') {
+          // Бронированный бьёт тяжёлым коротким толчком.
+          armAttack = attackPulse * 0.72;
+          torsoAttack = attackPulse * 0.20;
+        }
+        z.arms[0].rotation.x = -0.18 - gait * gaitStrength * 0.62 - armAttack;
+        z.arms[1].rotation.x = -0.18 + gait * gaitStrength * 0.62 - armAttack;
+        if (z.type !== 'heavy') {
+          z.arms[0].rotation.z = 0.12 + attackPulse * 0.18;
+          z.arms[1].rotation.z = -0.12 - attackPulse * 0.18;
+        }
         if (z.type === 'crawler') {
-          z.torso.rotation.x = -0.42 + attackPulse * 0.2 + hitPulse * 0.12;
+          z.torso.rotation.x = -0.42 + torsoAttack + hitPulse * 0.12;
           z.arms[0].rotation.x -= 0.45;
           z.arms[1].rotation.x -= 0.45;
+        } else {
+          z.torso.rotation.x = (z.moving ? 0.08 : 0) + torsoAttack + hitPulse * 0.16;
         }
-        if (z.type !== 'crawler') {
-          z.torso.rotation.x = (z.moving ? 0.08 : 0) + attackPulse * 0.28 + hitPulse * 0.16;
+        // Реакция зависит от зоны попадания: голова откидывается,
+        // корпус дёргается, а попадание в конечность сбивает её движение.
+        if (stagger > 0) {
+          if (z.lastHitZone === 'head') z.headPivot.rotation.x += 0.48 * stagger;
+          else if (z.lastHitZone === 'arm') z.arms[0].rotation.x -= 0.5 * stagger;
+          else if (z.lastHitZone === 'leg') z.legs[0].rotation.x += 0.45 * stagger;
+          else z.torso.rotation.x += 0.22 * stagger;
         }
         z.torso.rotation.z = gait * 0.035 + Math.sin(clock.elapsedTime * 1.3 + z.walkPhase) * 0.012;
-        z.headPivot.rotation.x = -0.04 - attackPulse * 0.12 + hitPulse * 0.12;
+        z.headPivot.rotation.x += -0.04 - attackPulse * 0.12 + hitPulse * 0.12;
         z.headPivot.rotation.z = Math.sin(clock.elapsedTime * 1.7 + z.walkPhase) * 0.035;
         z.g.position.y = z.moving ? Math.abs(gait) * 0.035 : Math.sin(clock.elapsedTime * 1.8 + z.walkPhase) * 0.012;
       }
@@ -1146,4 +1437,3 @@ hero.userData.rightLeg.rotation.x = -swing;
 </script>
 </body>
 </html>
-
