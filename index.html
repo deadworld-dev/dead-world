@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DEAD WORLD · Environment Pass 0.3</title>
+<title>DEAD WORLD · First Person 0.5</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0b;color:#e8eee9;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -39,7 +39,7 @@
 <div id="game"></div>
 <div id="hud">
  <div id="top">
-  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.3 · ENVIRONMENT PASS</div></div>
+  <div class="panel"><b>DEAD WORLD</b><div style="font-size:10px;color:#aab8ae">ПРОТОТИП 0.5 · FIRST-PERSON</div></div>
   <div class="panel"><div>ЗДОРОВЬЕ <b id="hptext">100</b></div><div id="health"><div id="healthbar"></div></div><div style="margin-top:5px">УБИЙСТВА: <b id="kills">0</b></div></div>
  </div>
  <div id="hint">ДВИЖЕНИЕ СЛЕВА · ПОВОРОТ СПРАВА</div><div id="cross">+</div><div id="toast"></div><div id="ammo"><span id="magAmmo">12</span> / <span id="reserveAmmo">48</span></div>
@@ -51,7 +51,7 @@
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
-<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · ENVIRONMENT PASS 0.3</div>
+<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · FIRST-PERSON BUILD 0.5</div>
 </div>
 
 <script type="module">
@@ -167,6 +167,10 @@ try {
   const roofMap=makeSurfaceTexture('roof');
   const barkMap=makeSurfaceTexture('bark');
   const metalMap=makeSurfaceTexture('metal');
+  const glassMaterial = new THREE.MeshStandardMaterial({color:0x263b3d, roughness:0.22, metalness:0.28, transparent:true, opacity:0.78});
+  const rubberMaterial = new THREE.MeshStandardMaterial({color:0x111513, roughness:1});
+  const rustMaterial = new THREE.MeshStandardMaterial({color:0x684638, roughness:0.96});
+  const leafMaterials = [mat(0x263a2b,1),mat(0x354a32,1),mat(0x45513a,1)];
   const asphaltMaterial=new THREE.MeshStandardMaterial({map:asphaltMap,color:0xaaaaaa,roughness:1});
   const buildingMaterials=[
     new THREE.MeshStandardMaterial({map:plasterMap,color:0xc0bbae,roughness:1}),
@@ -305,31 +309,32 @@ try {
     for (let wy = 1.2; wy < h - 0.4; wy += 1.5) {
       for (let wx = -1; wx <= 1; wx += 2) {
         box(x + wx * 0.8, wy, z + 1.53,
-          0.48, 0.65, 0.06, 0x273b3d);
+          0.48, 0.65, 0.06, glassMaterial);
         // Потёртые бетонные рамки вокруг окон.
         for(const edge of [-1,1]) box(x+wx*0.8+edge*0.27,wy,z+1.57,0.045,0.73,0.045,0x77766b);
       }
     }
   }
 
-  // Деревья
-  for (let i = 0; i < 20; i++) {
-    const x = (Math.random() - 0.5) * 35;
-    const z = -Math.random() * 65;
-
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.22, 2.4, 5),
-      barkMaterial
-    );
-    trunk.position.set(x, 1.2, z);
-    scene.add(trunk);
-
-    const crown = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.25, 1),
-      mat(0x354638)
-    );
-    crown.position.set(x, 2.9, z);
-    scene.add(crown);
+  // Деревья: стволы с корой, ветви и многослойная крона из отдельных кластеров.
+  for (let i = 0; i < 26; i++) {
+    const x = (Math.random() - 0.5) * 39;
+    const z = -Math.random() * 72;
+    const height = 2.5 + Math.random() * 1.4;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.25, height, 7), barkMaterial);
+    trunk.position.set(x, height / 2, z); trunk.rotation.z = (Math.random() - .5) * .12;
+    trunk.castShadow = true; trunk.receiveShadow = true; scene.add(trunk);
+    for (let b = 0; b < 3; b++) {
+      const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.075, 0.9, 6), barkMaterial);
+      branch.position.set(x + (b - 1) * .34, height * (.58 + b * .09), z);
+      branch.rotation.z = (b - 1) * .55; branch.rotation.x = (Math.random() - .5) * .35;
+      branch.castShadow = true; scene.add(branch);
+    }
+    for (let c = 0; c < 7; c++) {
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(.72 + Math.random() * .48, 1), leafMaterials[(i + c) % leafMaterials.length]);
+      crown.position.set(x + (Math.random() - .5) * 1.6, height + .25 + Math.random() * 1.25, z + (Math.random() - .5) * 1.6);
+      crown.scale.y = .8 + Math.random() * .45; crown.castShadow = true; scene.add(crown);
+    }
   }
 
   // Разбитые машины
@@ -338,8 +343,25 @@ try {
       2.2, 1.1, 4, wreckMaterial);
     car.rotation.y = (Math.random() - 0.5) * 0.4;
 
-    box(car.position.x, 1.25, car.position.z,
-      1.8, 0.25, 2.8, 0x252c2b);
+    // Стёкла, капот, бамперы, фары и ржавые панели разбитого кузова.
+    const cabin = box(car.position.x, 1.34, car.position.z + .08, 1.72, .62, 2.05, glassMaterial);
+    cabin.rotation.y = car.rotation.y;
+    const hood = box(car.position.x, 1.08, car.position.z - 1.42, 2.08, .18, 1.05, wreckMaterial);
+    hood.rotation.y = car.rotation.y;
+    for (const side of [-1,1]) {
+      for (const end of [-1,1]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.2,14), rubberMaterial);
+        wheel.rotation.z = Math.PI/2; wheel.position.set(car.position.x + side*1.08, .38, car.position.z + end*1.25); wheel.castShadow = true; scene.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.205,12), mat(0x747970,.5));
+        hub.rotation.z = Math.PI/2; hub.position.copy(wheel.position); scene.add(hub);
+      }
+    }
+    for (const side of [-1,1]) {
+      const lamp = box(car.position.x + side*.72, .92, car.position.z - 2.02, .38, .16, .035, 0x9b987d);
+      lamp.rotation.y = car.rotation.y;
+    }
+    const bumper = box(car.position.x, .55, car.position.z - 2.08, 2.12, .14, .12, rustMaterial);
+    bumper.rotation.y = car.rotation.y;
   }
 
   // Колёса, разбитые стёкла и мелкий мусор делают улицу менее стерильной.
@@ -543,6 +565,14 @@ part(new THREE.CapsuleGeometry(0.085, 0.25, 5, 10),
 
 part(new THREE.SphereGeometry(0.105, 10, 8),
   0xb98568, 0, -0.82, 0, leftArm);
+// Детализация перчатки и манжеты левой руки.
+part(new THREE.CylinderGeometry(0.092, 0.098, 0.075, 10), 0x252b25, 0, -0.72, 0, leftArm);
+part(new THREE.SphereGeometry(0.108, 10, 8), 0x343b32, 0, -0.835, -0.012, leftArm);
+for (let finger = -1; finger <= 1; finger++) {
+  const digit = part(new THREE.CapsuleGeometry(0.018, 0.065, 3, 6), 0x343b32,
+    finger * 0.035, -0.89, -0.025, leftArm);
+  digit.rotation.z = finger * -0.12;
+}
 
 
 // ПРАВАЯ РУКА
@@ -559,6 +589,11 @@ part(new THREE.CapsuleGeometry(0.085, 0.28, 5, 10),
 
 part(new THREE.SphereGeometry(0.105, 12, 10),
   0xb98568, 0, -0.82, -0.035, rightArm);
+// Правая тактическая перчатка, манжета и защитная накладка.
+part(new THREE.CylinderGeometry(0.092, 0.098, 0.075, 10), 0x252b25, 0, -0.72, -0.02, rightArm);
+part(new THREE.SphereGeometry(0.108, 10, 8), 0x343b32, 0, -0.835, -0.045, rightArm);
+const gloveGuard = part(new THREE.BoxGeometry(0.12, 0.055, 0.035), 0x4a5144, 0, -0.79, -0.13, rightArm);
+gloveGuard.rotation.x = -0.18;
 
 
 // ПИСТОЛЕТ
@@ -588,6 +623,19 @@ part(new THREE.BoxGeometry(0.035, 0.045, 0.045), 0x171b19, 0, 0.225, 0.005, weap
 part(new THREE.BoxGeometry(0.025, 0.09, 0.13), 0x777d76, 0.015, -0.065, -0.10, weapon);
 // Съёмный магазин
 const magazine = part(new THREE.BoxGeometry(0.095, 0.17, 0.12), 0x171c19, 0, -0.265, 0.015, weapon);
+// Отдельный затвор с насечками, который физически отходит назад в конце перезарядки.
+const slide = new THREE.Group();
+weapon.add(slide);
+const slideTop = part(new THREE.BoxGeometry(0.145, 0.055, 0.31), 0x59615b, 0, 0.215, -0.19, slide);
+for (let i = 0; i < 7; i++) {
+  const serration = part(new THREE.BoxGeometry(0.012, 0.058, 0.018), 0x252b29, 0, 0.218, -0.31 + i*.035, slide);
+}
+// Магазин в левой руке показывается только во время извлечения/установки.
+const heldMagazine = new THREE.Group();
+leftArm.add(heldMagazine);
+const heldMagBody = part(new THREE.BoxGeometry(0.095, 0.19, 0.12), 0x202622, 0, -0.78, -0.18, heldMagazine);
+const heldMagBase = part(new THREE.BoxGeometry(0.11, 0.025, 0.13), 0x454b43, 0, -0.88, -0.18, heldMagazine);
+heldMagazine.visible = false;
 const muzzleFlash = new THREE.Mesh(
   new THREE.ConeGeometry(0.09, 0.28, 8),
   new THREE.MeshBasicMaterial({ color: 0xffc36a, transparent: true, opacity: 0.92 })
@@ -630,7 +678,7 @@ hero.userData.rightLeg = rightLeg;
 
 scene.add(hero);
 
-// Руки и пистолет находятся в камере, поэтому видны от первого лица.
+// Руки и пистолет закреплены на камере от первого лица.
 hero.remove(leftArm);
 hero.remove(rightArm);
 camera.add(leftArm);
@@ -771,6 +819,23 @@ rightArm.rotation.z = -0.08;
     );
     chest.position.y = 0.03;
     torso.add(chest);
+    // Слои одежды: ворот, швы, планка и застёжки делают силуэт объёмнее.
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.37), dark);
+    collar.position.set(0, 0.43, -0.015);
+    torso.add(collar);
+    const shirtPlacket = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.55, 0.018), dark);
+    shirtPlacket.position.set(0, 0.02, -0.178);
+    torso.add(shirtPlacket);
+    for (let button = 0; button < 4; button++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), boneMat);
+      b.position.set(0, 0.22 - button * 0.13, -0.195);
+      torso.add(b);
+    }
+    for (const side of [-1, 1]) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.58, 0.018), dark);
+      seam.position.set(side * 0.265, 0.015, -0.178);
+      torso.add(seam);
+    }
     // Рваные края ткани, грязь и пятна засохшей крови.
     for (let i = 0; i < 5; i++) {
       const tear = new THREE.Mesh(
@@ -786,6 +851,35 @@ rightArm.rotation.z = -0.08;
       stain.scale.set(1.3, 0.7, 0.18);
       stain.position.set((Math.random() - 0.5) * 0.38, (Math.random() - 0.5) * 0.48, -0.185);
       torso.add(stain);
+    }
+    // Вариативные детали силуэта для разных классов заражённых.
+    if (chosenType === 'runner') {
+      const hood = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.075, 7, 12), dark);
+      hood.position.set(0, 0.43, 0.10);
+      hood.rotation.x = Math.PI / 2;
+      torso.add(hood);
+      for (const side of [-1, 1]) {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.045), woundMat);
+        strap.position.set(side * 0.20, 0.02, -0.205);
+        strap.rotation.z = side * 0.12;
+        torso.add(strap);
+      }
+    } else if (chosenType === 'heavy') {
+      for (const side of [-1, 1]) {
+        const shoulderMass = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 7), dark);
+        shoulderMass.position.set(side * 0.34, 0.34, 0);
+        shoulderMass.scale.set(1.15, 0.9, 1.0);
+        torso.add(shoulderMass);
+      }
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.30, 10, 8), cloth);
+      belly.position.set(0, -0.20, -0.015);
+      belly.scale.set(1.15, 0.85, 0.72);
+      torso.add(belly);
+    } else if (chosenType === 'crawler') {
+      const tornSleeve = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 5), woundMat);
+      tornSleeve.position.set(-0.39, 0.18, -0.02);
+      tornSleeve.rotation.z = Math.PI / 2;
+      torso.add(tornSleeve);
     }
     const hitboxes = [];
     hitboxes.push(addHitbox(torso,
@@ -808,6 +902,20 @@ rightArm.rotation.z = -0.08;
     head.position.y = 0.13;
     head.scale.set(1, 1.08, 0.92);
     headPivot.add(head);
+    // Неровные пряди волос и уши с внутренней тёмной частью.
+    const hairMat = mat(chosenType === 'runner' ? 0x242321 : 0x34302a);
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.245, 9, 6, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+    hairCap.position.set(0, 0.255, 0.005);
+    hairCap.rotation.x = -0.12;
+    headPivot.add(hairCap);
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), skin);
+      ear.position.set(side * 0.225, 0.105, 0.005);
+      headPivot.add(ear);
+      const earShadow = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 5), woundMat);
+      earShadow.position.set(side * 0.255, 0.105, -0.005);
+      headPivot.add(earShadow);
+    }
     // Провалы щёк, рваная кожа и светлые мутные зрачки читаются на расстоянии.
     for (const side of [-1, 1]) {
       const socket = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 7), woundMat);
@@ -911,6 +1019,18 @@ rightArm.rotation.z = -0.08;
       );
       foot.position.set(0, -0.75, -0.07);
       pivot.add(foot);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.235, 0.045, 0.36), mat(0x171916));
+      sole.position.set(0, -0.815, -0.075);
+      pivot.add(sole);
+      const kneePatch = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.15, 0.035), dark);
+      kneePatch.position.set(0, -0.36, -0.135);
+      pivot.add(kneePatch);
+      // Потёртые шнурки на обуви.
+      for (let lace = 0; lace < 3; lace++) {
+        const line = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.012), boneMat);
+        line.position.set(0, -0.69 - lace * 0.025, -0.245);
+        pivot.add(line);
+      }
       legs.push(pivot);
       hitboxes.push(addHitbox(pivot,
         new THREE.SphereGeometry(0.19, 8, 7),
@@ -1225,42 +1345,56 @@ rightArm.rotation.z = -0.08;
     const dt = Math.min(clock.getDelta(), 0.04);
    weaponRecoil *= Math.exp(-12 * dt);
 
-    // Плавная анимация перезарядки
+    // Перезарядка от первого лица: левая рука извлекает магазин,
+    // берёт новый, вставляет его и в конце передёргивает затвор.
     let reloadDip = 0;
     if (reloading) {
       const progress = Math.min((clock.elapsedTime - reloadStarted) / reloadDuration, 1);
       reloadDip = Math.sin(progress * Math.PI);
       reloadPose = reloadDip;
-
-      weapon.position.y = -0.34 - reloadDip * 0.22;
-      weapon.rotation.x = weaponRecoil + reloadDip * 0.38;
-      magazine.position.y = -0.265 - (progress > 0.30 && progress < 0.72 ? 0.17 : 0);
-
+      weapon.position.y = -0.34 - reloadDip * 0.16;
+      weapon.rotation.x = weaponRecoil + reloadDip * 0.22;
+      const reach = (v, a, b) => THREE.MathUtils.smoothstep(v, a, b);
+      const handOut = reach(progress, .05, .25) * (1 - reach(progress, .78, .96));
+      leftArm.position.x = -0.43 + handOut * .48;
+      leftArm.position.y = -0.43 - handOut * .13 + Math.sin(progress * Math.PI) * .035;
+      leftArm.position.z = -0.62 - handOut * .22;
+      leftArm.rotation.x = -0.12 - handOut * .72;
+      leftArm.rotation.z = handOut * -.48;
+      // Старый магазин выходит из шахты, затем в руке появляется новый.
+      const removing = progress >= .18 && progress < .43;
+      const inserting = progress >= .48 && progress < .76;
+      magazine.visible = !removing && !inserting;
+      heldMagazine.visible = removing || inserting;
+      heldMagazine.position.y = removing ? -.02 - reach(progress,.18,.43)*.12 : -.02 + reach(progress,.48,.76)*.10;
+      heldMagazine.rotation.x = inserting ? -.45 : .18;
+      // Затвор коротко уходит назад после установки нового магазина.
+      const rack = reach(progress,.80,.88) * (1 - reach(progress,.91,.99));
+      slide.position.z = rack * .13;
       if (progress >= 1) {
         const needed = 12 - ammo;
         const loaded = Math.min(needed, reserveAmmo);
-        ammo += loaded;
-        reserveAmmo -= loaded;
-        reloading = false;
-        reloadPose = 0;
-        weapon.position.y = -0.34;
-        magazine.position.y = -0.265;
-        updateAmmo();
-        say('ГОТОВО');
+        ammo += loaded; reserveAmmo -= loaded;
+        reloading = false; reloadPose = 0;
+        weapon.position.set(0, -.34, -.18); weapon.rotation.x = weaponRecoil;
+        magazine.position.y = -.265; magazine.visible = true;
+        heldMagazine.visible = false; slide.position.z = 0;
+        leftArm.position.set(-.43,-.43,-.62); leftArm.rotation.set(-.12,0,0);
+        updateAmmo(); say('ГОТОВО');
       }
     } else {
-      reloadPose = 0;
-      weapon.position.y = -0.34;
-      magazine.position.y = -0.265;
-      weapon.rotation.x = weaponRecoil;
+      reloadPose = 0; weapon.position.set(0,-.34,-.18);
+      magazine.position.y = -.265; magazine.visible = true; heldMagazine.visible = false;
+      slide.position.z = 0; leftArm.position.set(-.43,-.43,-.62);
+      leftArm.rotation.set(-.12,0,0); weapon.rotation.x = weaponRecoil;
     }
 
     const walking = Math.hypot(move.x, move.y) > 0.08 && player.hp > 0;
     const bob = walking ? Math.sin(clock.elapsedTime * (sprinting ? 13 : 9)) : 0;
     rightArm.position.y = -0.43 + (walking && !reloading ? Math.abs(bob) * 0.018 : 0) - reloadPose * 0.08;
-    leftArm.position.y = -0.43 + (walking && !reloading ? Math.abs(bob) * 0.018 : 0) - reloadPose * 0.05;
+    if (!reloading) leftArm.position.y = -0.43 + (walking ? Math.abs(bob) * 0.018 : 0);
     rightArm.rotation.x = -0.08 + (walking && !reloading ? bob * 0.025 : 0) + reloadPose * 0.12;
-    leftArm.rotation.x = -0.12 - (walking && !reloading ? bob * 0.025 : 0) + reloadPose * 0.08;
+    if (!reloading) leftArm.rotation.x = -0.12 - (walking ? bob * 0.025 : 0);
 
     if (player.hp > 0) {
       const forward = new THREE.Vector3(
@@ -1285,7 +1419,7 @@ if (v.length() > 1) v.normalize();
       player.pos.z = THREE.MathUtils.clamp(player.pos.z, -68, 12);
 
       hero.position.copy(player.pos);
-      hero.rotation.y = player.yaw;
+      hero.rotation.y = cameraYaw;
       hero.visible = false;
      const moving = v.length() > 0.08;
 const swing = moving
@@ -1298,8 +1432,9 @@ hero.userData.rightLeg.rotation.x = -swing;
 // Руки анимируются отдельно в камере от первого лица.
 
     
-        camera.position.set(player.pos.x, 1.68, player.pos.z);
+        // Только вид от первого лица: камера закреплена на уровне глаз.
         camera.rotation.order = 'YXZ';
+        camera.position.set(player.pos.x, 1.68, player.pos.z);
         camera.rotation.y = cameraYaw;
         camera.rotation.x = player.pitch;
       }
