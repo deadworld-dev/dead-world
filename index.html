@@ -51,7 +51,7 @@
   <div class="action" id="fire">ОГОНЬ</div>
 </div>
 
-<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · FIRST-PERSON BUILD 0.5</div>
+<button id="weatherToggle" type="button">ДОЖДЬ: ВЫКЛ</button><div id="damagefx"></div><div id="bottomnote">DEAD WORLD · FIRST-PERSON BUILD 0.8</div>
 </div>
 
 <script type="module">
@@ -167,6 +167,36 @@ try {
   const roofMap=makeSurfaceTexture('roof');
   const barkMap=makeSurfaceTexture('bark');
   const metalMap=makeSurfaceTexture('metal');
+  // Отдельная краска кузова: выцветшие панели, царапины и потёки ржавчины.
+  function makeCarPaintTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#59615b'; ctx.fillRect(0,0,512,512);
+    for (let i=0;i<180;i++) {
+      const x=Math.random()*512, y=Math.random()*512;
+      ctx.fillStyle = Math.random()>.48 ? 'rgba(25,31,29,.28)' : 'rgba(174,157,127,.16)';
+      ctx.fillRect(x,y,8+Math.random()*65,2+Math.random()*12);
+    }
+    for (let i=0;i<42;i++) {
+      const x=Math.random()*512, y=Math.random()*512;
+      ctx.strokeStyle='rgba(119,65,39,.62)'; ctx.lineWidth=2+Math.random()*7;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+(Math.random()-.5)*18,y+12+Math.random()*65); ctx.stroke();
+    }
+    for (let i=0;i<90;i++) {
+      const x=Math.random()*512, y=Math.random()*512;
+      ctx.strokeStyle='rgba(190,194,177,.28)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+8+Math.random()*35,y+(Math.random()-.5)*5); ctx.stroke();
+    }
+    const t=new THREE.CanvasTexture(canvas);
+    t.colorSpace=THREE.SRGBColorSpace;
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    return t;
+  }
+  const carPaintMap=makeCarPaintTexture();
+  const carPaintMaterial=new THREE.MeshStandardMaterial({
+    map:carPaintMap, color:0xc0c4b8, roughness:0.88, metalness:0.32
+  });
   const glassMaterial = new THREE.MeshStandardMaterial({color:0x263b3d, roughness:0.22, metalness:0.28, transparent:true, opacity:0.78});
   const rubberMaterial = new THREE.MeshStandardMaterial({color:0x111513, roughness:1});
   const rustMaterial = new THREE.MeshStandardMaterial({color:0x684638, roughness:0.96});
@@ -340,13 +370,13 @@ try {
   // Разбитые машины
   for (let i = 0; i < 5; i++) {
     const car = box((i - 2) * 5, 0.65, -14 - i * 9,
-      2.2, 1.1, 4, wreckMaterial);
+      2.2, 1.1, 4, carPaintMaterial);
     car.rotation.y = (Math.random() - 0.5) * 0.4;
 
     // Стёкла, капот, бамперы, фары и ржавые панели разбитого кузова.
     const cabin = box(car.position.x, 1.34, car.position.z + .08, 1.72, .62, 2.05, glassMaterial);
     cabin.rotation.y = car.rotation.y;
-    const hood = box(car.position.x, 1.08, car.position.z - 1.42, 2.08, .18, 1.05, wreckMaterial);
+    const hood = box(car.position.x, 1.08, car.position.z - 1.42, 2.08, .18, 1.05, carPaintMaterial);
     hood.rotation.y = car.rotation.y;
     for (const side of [-1,1]) {
       for (const end of [-1,1]) {
@@ -897,10 +927,10 @@ rightArm.rotation.z = -0.08;
     torso.add(headPivot);
 
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 10, 8), skin
+      new THREE.SphereGeometry(0.24, 18, 14), skin
     );
     head.position.y = 0.13;
-    head.scale.set(1, 1.08, 0.92);
+    head.scale.set(0.92, 1.08, 0.98);
     headPivot.add(head);
     // Неровные пряди волос и уши с внутренней тёмной частью.
     const hairMat = mat(chosenType === 'runner' ? 0x242321 : 0x34302a);
@@ -908,6 +938,14 @@ rightArm.rotation.z = -0.08;
     hairCap.position.set(0, 0.255, 0.005);
     hairCap.rotation.x = -0.12;
     headPivot.add(hairCap);
+    for (const side of [-1,1]) {
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(.085,10,8), skin);
+      cheek.position.set(side*.145,.065,-.145); cheek.scale.set(1,.72,.55);
+      headPivot.add(cheek);
+      const tendon = new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.23,7), skin);
+      tendon.position.set(side*.075,-.13,.015); tendon.rotation.z=side*.16;
+      headPivot.add(tendon);
+    }
     for (const side of [-1, 1]) {
       const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), skin);
       ear.position.set(side * 0.225, 0.105, 0.005);
@@ -1355,22 +1393,32 @@ rightArm.rotation.z = -0.08;
       weapon.position.y = -0.34 - reloadDip * 0.16;
       weapon.rotation.x = weaponRecoil + reloadDip * 0.22;
       const reach = (v, a, b) => THREE.MathUtils.smoothstep(v, a, b);
-      const handOut = reach(progress, .05, .25) * (1 - reach(progress, .78, .96));
-      leftArm.position.x = -0.43 + handOut * .48;
-      leftArm.position.y = -0.43 - handOut * .13 + Math.sin(progress * Math.PI) * .035;
-      leftArm.position.z = -0.62 - handOut * .22;
-      leftArm.rotation.x = -0.12 - handOut * .72;
-      leftArm.rotation.z = handOut * -.48;
-      // Старый магазин выходит из шахты, затем в руке появляется новый.
-      const removing = progress >= .18 && progress < .43;
-      const inserting = progress >= .48 && progress < .76;
-      magazine.visible = !removing && !inserting;
+      const reachIn = reach(progress, .06, .25);
+      const pullDown = reach(progress, .20, .43);
+      const insertIn = reach(progress, .49, .72);
+      const rack = reach(progress,.80,.88) * (1 - reach(progress,.92,.99));
+      const handReach = Math.max(reachIn * (1-pullDown), insertIn * (1-reach(progress,.73,.80)));
+      // Ладонь физически подводится к шахте магазина, а не остаётся у бедра.
+      leftArm.position.x = THREE.MathUtils.lerp(-0.43, -0.075, handReach);
+      leftArm.position.y = THREE.MathUtils.lerp(-0.43, -0.20, handReach) - pullDown*.10;
+      leftArm.position.z = THREE.MathUtils.lerp(-0.62, -0.79, handReach);
+      leftArm.rotation.x = -0.12 - handReach*.58 + pullDown*.20;
+      leftArm.rotation.y = handReach*.12;
+      leftArm.rotation.z = -handReach*.18;
+      // На последнем этапе левая рука тянется к затвору и возвращается.
+      const rackReach = rack;
+      leftArm.position.x += rackReach*.20;
+      leftArm.position.y += rackReach*.17;
+      leftArm.position.z -= rackReach*.12;
+      leftArm.rotation.x -= rackReach*.48;
+      // Старый магазин извлекается, удерживается в ладони и вставляется обратно.
+      const removing = progress >= .20 && progress < .46;
+      const inserting = progress >= .49 && progress < .77;
+      magazine.visible = !(removing || inserting);
       heldMagazine.visible = removing || inserting;
-      heldMagazine.position.y = removing ? -.02 - reach(progress,.18,.43)*.12 : -.02 + reach(progress,.48,.76)*.10;
-      heldMagazine.rotation.x = inserting ? -.45 : .18;
-      // Затвор коротко уходит назад после установки нового магазина.
-      const rack = reach(progress,.80,.88) * (1 - reach(progress,.91,.99));
-      slide.position.z = rack * .13;
+      heldMagazine.position.set(0.035, removing ? -.76 - pullDown*.08 : -.76 + insertIn*.10, -0.16);
+      heldMagazine.rotation.x = inserting ? -.52 : .12;
+      // Затвор отводится назад после фиксации нового магазина.
       if (progress >= 1) {
         const needed = 12 - ammo;
         const loaded = Math.min(needed, reserveAmmo);
@@ -1534,14 +1582,15 @@ hero.userData.rightLeg.rotation.x = -swing;
         // Реакция зависит от зоны попадания: голова откидывается,
         // корпус дёргается, а попадание в конечность сбивает её движение.
         if (stagger > 0) {
-          if (z.lastHitZone === 'head') z.headPivot.rotation.x += 0.48 * stagger;
-          else if (z.lastHitZone === 'arm') z.arms[0].rotation.x -= 0.5 * stagger;
+          if (z.lastHitZone === 'arm') z.arms[0].rotation.x -= 0.5 * stagger;
           else if (z.lastHitZone === 'leg') z.legs[0].rotation.x += 0.45 * stagger;
           else z.torso.rotation.x += 0.22 * stagger;
         }
         z.torso.rotation.z = gait * 0.035 + Math.sin(clock.elapsedTime * 1.3 + z.walkPhase) * 0.012;
-        z.headPivot.rotation.x += -0.04 - attackPulse * 0.12 + hitPulse * 0.12;
-        z.headPivot.rotation.z = Math.sin(clock.elapsedTime * 1.7 + z.walkPhase) * 0.035;
+        const headHitKick = (z.lastHitZone === 'head' ? stagger * 0.32 : 0);
+        z.headPivot.rotation.x = THREE.MathUtils.clamp(-0.025 - attackPulse * 0.055 + hitPulse * 0.035 + headHitKick, -0.16, 0.24);
+        z.headPivot.rotation.y = Math.sin(clock.elapsedTime * 1.15 + z.walkPhase) * 0.025;
+        z.headPivot.rotation.z = Math.sin(clock.elapsedTime * 1.7 + z.walkPhase) * 0.025;
         z.g.position.y = z.moving ? Math.abs(gait) * 0.035 : Math.sin(clock.elapsedTime * 1.8 + z.walkPhase) * 0.012;
       }
 
